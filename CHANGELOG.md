@@ -5,6 +5,12 @@ All notable changes to **switchyard-ui** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is 0.x, a minor release may break.
 
+## [Unreleased]
+
+### Added
+- `.sy-stat .v`: the figure of a stat band (mono, 22px), with a `<small>` for its unit or total, as in the
+  catalogue's "stat band" and as Tollbooth drew it. Products can drop their own copy of the rule.
+
 ## [0.1.7] - 2026-11-28
 
 ### Added
