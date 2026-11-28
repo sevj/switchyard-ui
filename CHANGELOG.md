@@ -3,7 +3,29 @@
 All notable changes to **switchyard-ui** are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is 0.x, a minor release may break.
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). See *Versioning* in the README for what the API is.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-11-28
+
+### Added
+- The route type `switchyard_ui`: a product imports the asset route under its prefix
+  (`resource: .`, `type: switchyard_ui`) instead of declaring `AssetController` and its requirements itself.
+- The README lists the script attributes the UI owns and states what the public API is.
+
+### Changed
+- Tabs, copy buttons and `data-keep-hash` links listen through the document, so they work in HTML a page
+  inserts after loading (a live refresh), like `data-confirm` and `data-autosubmit` already did.
+- `UiExtension` and `AssetPackages` are `@internal`: templates use the `sy_*` filters and functions, and
+  packages come from `switchyard_ui.asset_packages`.
+
+### Removed
+- The theme bootstrap no longer reads the old `tollbooth.theme` storage key, only `switchyard.theme`.
+
+### Upgrade notes
+- A product declaring the asset route with `Switchyard\Ui\Asset\AssetController` imports
+  `type: switchyard_ui` instead (or keeps calling `AssetRoutes::add`). The controller is `@internal`.
 
 ## [0.1.8] - 2026-11-28
 

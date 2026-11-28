@@ -13,7 +13,10 @@ use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 /**
- * The sy_* Twig filters and functions every product's templates use.
+ * The sy_* Twig filters and functions every product's templates use. The functions are the API, not
+ * this class.
+ *
+ * @internal
  */
 final class UiExtension extends AbstractExtension
 {

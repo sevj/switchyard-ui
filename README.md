@@ -19,9 +19,10 @@ Requires PHP 8.4 and Symfony 7.4 or 8.x. MIT licence.
 | Fonts | Inter and JetBrains Mono, shipped with their OFL licences |
 | Icons | `public/icons.svg`, drawn with `sy_icon(name, size)` |
 | Head | `@SwitchyardUi/_head.html.twig`: theme bootstrap, stylesheet and script |
-| Asset route | `Switchyard\Ui\Asset\AssetRoutes::add($routes, $prefix)` adds `{prefix}/assets/{package}/{file}`, versioned by content hash |
+| Asset route | `switchyard_ui_asset`, at `{prefix}/assets/{package}/{file}`, versioned by content hash: import the route type `switchyard_ui` under the product's prefix, or call `Switchyard\Ui\Asset\AssetRoutes::add($routes, $prefix)` from a route loader |
 | Twig filters | `sy_number`, `sy_percent`, `sy_compact`, `sy_signed`, `sy_change`, `sy_truncate` |
 | Twig functions | `sy_asset(package, file)`, `sy_icon(name, size)`, `sy_token(action, subject)`, `sy_sparkline`, `sy_json`, `sy_ago` |
+| PHP formatting | `Switchyard\Ui\Twig\Format`: the filters' number, percent and duration formatting, for text a product builds in PHP (a summary card) |
 | Signed forms | `Switchyard\Ui\Form\FormGuard`: HMAC of action and subject with `kernel.secret`, plus `Sec-Fetch-Site` and `Origin` checks |
 | Language | back office pages get `en` or `fr`: a `Switchyard\Ui\Locale\LocalePreferenceInterface` service (the user's choice) first, then the configured one, then the browser's |
 
@@ -38,8 +39,20 @@ $builder->prependExtensionConfig('switchyard_ui', [
 ]);
 
 // The product's route loader:
-AssetRoutes::add($routes, '/_tollbooth');
+AssetRoutes::add($routes, '/switchyard/tollbooth');
 ```
+
+Or, in a product's routes file:
+
+```yaml
+acme_assets:
+    resource: .
+    type: switchyard_ui
+    prefix: /switchyard/acme
+```
+
+Several products may each add the route: it keeps one name, and any of their prefixes serves every
+package.
 
 ```twig
 {% include '@SwitchyardUi/_head.html.twig' %}
@@ -51,7 +64,40 @@ AssetRoutes::add($routes, '/_tollbooth');
 ```yaml
 switchyard_ui:
     locale: ~            # en or fr for everyone; null follows the browser among en and fr
+    route_prefixes: []   # route name prefixes of the back office pages that get that language; products add theirs
+    asset_packages: {}   # package name: public directory served by the asset route; products add theirs
 ```
+
+## Script behaviours
+
+`switchyard.js` owns these attributes: a product does not give them another meaning, and names its own
+behaviours with its own prefix. Clicks are delegated, so HTML a page inserts later works too.
+
+| Attribute | Behaviour |
+| --- | --- |
+| `data-search`, `data-search-text` | the page filter field (`/`) and the rows it filters by their text |
+| `data-tabs`, `data-tabs-hash`, `data-keep-hash` | tabs of `[role=tab]` buttons with `aria-controls`; the hash keeps the tab in the URL, and links keep it |
+| `data-copy`, `data-copy-label`, `data-done` | copy a text, and say so for a moment |
+| `data-confirm` | ask before a form is sent |
+| `data-ack`, `data-ack-target` | a checkbox that enables a dangerous button |
+| `data-autosubmit` | send the form when the field changes |
+| `data-menu` | a `<details>` menu that closes when the user clicks elsewhere |
+| `data-theme-choice` | the auto, light and dark buttons; the choice is kept in `localStorage` under `switchyard.theme` |
+| `data-suite-search`, `data-suite-search-text` | the suite search dialog (Ctrl K) |
+
+## Versioning
+
+Semantic Versioning, from 1.0. The public API is the `sy-*` classes and `--sy-*` tokens of
+`switchyard.css` with the markup the catalogue shows for them, `@layer switchyard`, the Twig filters and
+functions above with the icon names of `sy_icon`, `@SwitchyardUi/_head.html.twig`, the script attributes
+above, the route name `switchyard_ui_asset` and route type `switchyard_ui`, `AssetRoutes`, `FormGuard`,
+`Format`, `LocalePreferenceInterface` with its tag `switchyard_ui.locale_preference`, and the
+configuration. What is marked `@internal` is not.
+
+- A new class, token, icon, filter or attribute comes in a minor version. Removing or renaming one is a
+  major version; a class whose look changes keeps its meaning.
+- Products append their rules to `@layer switchyard`. The specificity of a `sy-*` selector may change in
+  a minor version, so a product does not override one by repeating its exact selector.
 
 ## Development
 

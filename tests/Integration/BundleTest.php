@@ -7,12 +7,10 @@ namespace Switchyard\Ui\Tests\Integration;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Switchyard\Ui\Asset\AssetPackages;
-use Switchyard\Ui\Asset\AssetRoutes;
 use Switchyard\Ui\SwitchyardUiBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\TwigBundle\TwigBundle;
-use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\Filesystem\Filesystem;
@@ -22,7 +20,6 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
-use Symfony\Component\Routing\RouteCollection;
 use Twig\Environment;
 
 final class BundleTest extends TestCase
@@ -147,9 +144,7 @@ final class BundleTest extends TestCase
 
 final class UiKernel extends Kernel
 {
-    use MicroKernelTrait {
-        loadRoutes as private microKernelRoutes;
-    }
+    use MicroKernelTrait;
 
     public static function baseDir(): string
     {
@@ -197,17 +192,10 @@ final class UiKernel extends Kernel
         $container->services()->set(SessionToucher::class)->tag('kernel.event_listener', ['event' => 'kernel.request', 'priority' => 8]);
     }
 
-    public function loadRoutes(LoaderInterface $loader): RouteCollection
-    {
-        $routes = $this->microKernelRoutes($loader);
-        AssetRoutes::add($routes, '/ops');
-
-        return $routes;
-    }
-
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
         $routes->add('demo_hello', '/ops/hello')->controller(HelloController::class);
+        $routes->import('.', 'switchyard_ui')->prefix('/ops');
     }
 }
 
