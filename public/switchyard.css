@@ -296,6 +296,7 @@ a.sy-tr:hover>*{background:var(--sy-row-hover);color:var(--sy-text-strong)}
 .sy-palette .sy-table-wrap{container-type:normal;flex:1;min-height:0;overflow-y:auto;border-top:1px solid var(--sy-line)}
 .sy-palette .sy-table{--cols:40px minmax(0,1fr)}
 .sy-palette .sy-group{cursor:default}
+.sy-palette-mark{flex:none;width:16px;height:16px;margin-right:-2px}
 .sy-palette .sy-empty{border-top:1px solid var(--sy-line)}
 .sy-palette[aria-busy] .sy-foot span:last-child{opacity:.5}
 .sy-btn.icon{width:32px;padding:0;justify-content:center}

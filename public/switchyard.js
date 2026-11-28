@@ -160,6 +160,40 @@ if (suiteTrigger && typeof HTMLDialogElement === 'function') {
       return target.protocol === 'http:' || target.protocol === 'https:' ? target.href : null;
     } catch { return null; }
   };
+  // A product's mark, sent as markup in answer.marks: kept only when it is a plain drawing (an <svg> of
+  // shapes, or an <img> of a web image), without scripts, event handlers or links.
+  const SHAPES = new Set(['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'defs', 'lineargradient', 'radialgradient', 'stop', 'title']);
+  const markCache = new Map();
+  const mark = (markup) => {
+    if (typeof markup !== 'string' || markup === '') return null;
+    if (!markCache.has(markup)) {
+      const root = new DOMParser().parseFromString(markup, 'text/html').body.firstElementChild;
+      let safe = null;
+      if (root?.localName === 'img') {
+        const src = safeHref(root.getAttribute('src') ?? '');
+        if (src) {
+          safe = document.createElement('img');
+          safe.src = src;
+          safe.alt = '';
+        }
+      } else if (root?.localName === 'svg' && [root, ...root.querySelectorAll('*')].every((node) => SHAPES.has(node.localName.toLowerCase()))) {
+        for (const node of [root, ...root.querySelectorAll('*')]) {
+          for (const attribute of [...node.attributes]) {
+            if (/^on|href$/i.test(attribute.name)) node.removeAttribute(attribute.name);
+          }
+        }
+        safe = document.importNode(root, true);
+      }
+      if (safe) {
+        safe.setAttribute('width', '16');
+        safe.setAttribute('height', '16');
+        safe.setAttribute('aria-hidden', 'true');
+        safe.classList.add('sy-palette-mark');
+      }
+      markCache.set(markup, safe);
+    }
+    return markCache.get(markup)?.cloneNode(true) ?? null;
+  };
   const searchUrl = (query, json) => {
     const target = new URL(url, location.href);
     if (query) target.searchParams.set('q', query);
@@ -237,6 +271,8 @@ if (suiteTrigger && typeof HTMLDialogElement === 'function') {
         const chip = el('button', 'sy-flt' + (choice === product ? ' on' : ''));
         chip.type = 'button';
         chip.setAttribute('aria-pressed', String(choice === product));
+        const chipMark = choice === null ? null : mark(answer?.marks?.[choice]);
+        if (chipMark) chip.append(chipMark);
         chip.append(choice === product ? el('b', '', choice ?? t('all')) : (choice ?? t('all')));
         chip.addEventListener('click', () => { product = choice; render(); input.focus(); });
         chips.append(chip);
@@ -246,6 +282,8 @@ if (suiteTrigger && typeof HTMLDialogElement === 'function') {
     for (const group of groups) {
       if (product !== null && group.product !== product) continue;
       const heading = el('div', 'sy-group', `${group.product} · ${String(group.type).toLowerCase()}`);
+      const productMark = mark(answer?.marks?.[group.product]);
+      if (productMark) heading.prepend(productMark);
       heading.setAttribute('role', 'presentation');
       heading.append(el('span', 'n', String(group.results.length)));
       table.append(heading);
