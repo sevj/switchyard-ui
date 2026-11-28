@@ -141,6 +141,7 @@ if (suiteTrigger && typeof HTMLDialogElement === 'function') {
     late: '%product% did not answer in time',
     failed: '%product% could not search',
     summary: '%count% results · %products% products answered in %ms% ms',
+    summary_one: '%count% result · %products% product answered in %ms% ms',
     hint: '↑ ↓ move · ↵ open · esc close',
   };
   const t = (key, values = {}) => String(text[key] ?? defaults[key] ?? key)
@@ -275,7 +276,11 @@ if (suiteTrigger && typeof HTMLDialogElement === 'function') {
       ...(answer?.late ?? []).map((name) => t('late', { product: name })),
       ...(answer?.failed ?? []).map((name) => t('failed', { product: name })),
     ];
-    const summary = answer && answer.count > 0 ? [t('summary', { count: answer.count, products: products.length, ms: answer.took_ms })] : [];
+    // summary_one, when given, is used where the page's language says the count is singular.
+    let plural = answer?.count === 1 ? 'one' : 'other';
+    try { plural = new Intl.PluralRules(document.documentElement.lang || undefined).select(answer?.count ?? 0); } catch {}
+    const summaryKey = plural === 'one' && ('summary_one' in text || !('summary' in text)) ? 'summary_one' : 'summary';
+    const summary = answer && answer.count > 0 ? [t(summaryKey, { count: answer.count, products: products.length, ms: answer.took_ms })] : [];
     status.textContent = [...summary, ...left].join(' · ');
   };
 
