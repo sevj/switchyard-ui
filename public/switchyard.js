@@ -83,11 +83,98 @@ for (const menu of document.querySelectorAll('details[data-menu]')) {
   });
 }
 
-// Confirmation before a form that changes something is sent. Delegated, so forms a page loads later
-// (a tab fetched over HTTP) are covered too.
+// Confirmation before a form that changes something is sent, in the suite's own dialog (catalogue
+// "Confirmations"), never the browser's. Delegated, so forms a page loads later (a tab fetched over
+// HTTP) are covered too. On the form: data-confirm is the question; data-confirm-text explains what
+// happens; data-confirm-what names the object; data-confirm-action labels the confirming button (the
+// submit button's own label by default: never "OK"); data-confirm-cancel labels the other one;
+// data-confirm-ack asks to tick a box first (the strong level). A destructive submit button (.dng)
+// makes the confirming button red.
+const confirmDialog = (() => {
+  let dialog = null;
+  let pending = null;
+  const node = (tag, className, text) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  };
+  const cancelLabel = () => (document.documentElement.lang || navigator.language || 'en').toLowerCase().startsWith('fr') ? 'Annuler' : 'Cancel';
+
+  const build = () => {
+    dialog = node('dialog', 'sy-dialog sy-confirm');
+    dialog.addEventListener('close', () => {
+      const done = pending;
+      pending = null;
+      if (done) done(dialog.returnValue === 'confirm');
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close('cancel');
+    });
+    document.body.append(dialog);
+  };
+
+  return (form, submitter) => new Promise((resolve) => {
+    if (!dialog) build();
+    const data = form.dataset;
+    const danger = submitter?.classList.contains('dng') ?? false;
+    dialog.replaceChildren();
+    dialog.setAttribute('aria-labelledby', 'sy-confirm-title');
+
+    const header = node('header');
+    header.insertAdjacentHTML('afterbegin', '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" aria-hidden="true" style="flex: none; margin-top: 2px; stroke: var(' + (danger ? '--sy-bad' : '--sy-warn') + ')"><path d="M8 1.5 15 14H1z"></path><path d="M8 6v4M8 11.8v.4"></path></svg>');
+    const titles = node('div');
+    const title = node('h3', '', data.confirm || submitter?.textContent?.trim() || '');
+    title.id = 'sy-confirm-title';
+    titles.append(title);
+    if (data.confirmText) titles.append(node('p', '', data.confirmText));
+    header.append(titles);
+    dialog.append(header);
+
+    const body = node('div', 'body');
+    if (data.confirmWhat) body.append(node('div', 'what', data.confirmWhat));
+    let ack = null;
+    if (data.confirmAck) {
+      const label = node('label', 'sy-check');
+      ack = node('input');
+      ack.type = 'checkbox';
+      label.append(ack, document.createTextNode(' ' + data.confirmAck));
+      body.append(label);
+    }
+    if (body.childElementCount > 0) dialog.append(body);
+
+    const footer = node('footer');
+    const cancel = node('button', 'sy-btn', data.confirmCancel || cancelLabel());
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => dialog.close('cancel'));
+    const confirm = node('button', danger ? 'sy-btn dng solid' : 'sy-btn pri', data.confirmAction || submitter?.textContent?.trim() || title.textContent);
+    confirm.type = 'button';
+    confirm.addEventListener('click', () => dialog.close('confirm'));
+    if (ack) {
+      confirm.disabled = true;
+      ack.addEventListener('change', () => { confirm.disabled = !ack.checked; });
+    }
+    footer.append(cancel, confirm);
+    dialog.append(footer);
+
+    pending = resolve;
+    dialog.returnValue = '';
+    dialog.showModal();
+    (ack ?? cancel).focus();
+  });
+})();
+
 document.addEventListener('submit', (event) => {
   const form = event.target instanceof HTMLFormElement ? event.target : null;
-  if (form?.dataset.confirm !== undefined && !window.confirm(form.dataset.confirm)) event.preventDefault();
+  if (form?.dataset.confirm === undefined || form.dataset.confirmed === '1') return;
+  event.preventDefault();
+  const submitter = event.submitter instanceof HTMLElement ? event.submitter : form.querySelector('[type=submit]');
+  confirmDialog(form, submitter).then((confirmed) => {
+    if (!confirmed) return;
+    form.dataset.confirmed = '1';
+    if (submitter && submitter.form === form) form.requestSubmit(submitter); else form.requestSubmit();
+    delete form.dataset.confirmed;
+  });
 });
 
 // Strong confirmation: the submit button stays disabled until the acknowledgement box is ticked.

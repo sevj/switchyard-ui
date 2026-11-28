@@ -79,7 +79,7 @@ behaviours with its own prefix. Clicks are delegated, so HTML a page inserts lat
 | `data-search`, `data-search-text` | the page filter field (`/`) and the rows it filters by their text |
 | `data-tabs`, `data-tabs-hash`, `data-keep-hash` | tabs of `[role=tab]` buttons with `aria-controls`; the hash keeps the tab in the URL, and links keep it |
 | `data-copy`, `data-copy-label`, `data-done` | copy a text, and say so for a moment |
-| `data-confirm` | ask before a form is sent |
+| `data-confirm`, `data-confirm-text`, `data-confirm-what`, `data-confirm-action`, `data-confirm-cancel`, `data-confirm-ack` | ask before a form is sent, in the suite's confirmation dialog (`.sy-dialog`, never the browser's): the question, what happens, the object, the confirming button's label (the submit button's by default), the other button's label, and a box to tick first for the strong level; a `.dng` submit button makes the confirming button red |
 | `data-ack`, `data-ack-target` | a checkbox that enables a dangerous button |
 | `data-autosubmit` | send the form when the field changes |
 | `data-menu` | a `<details>` menu that closes when the user clicks elsewhere |
