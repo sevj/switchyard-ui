@@ -204,6 +204,25 @@ for (const button of themeButtons) {
 }
 showTheme();
 
+// Palette: the colour of the accent (amber by default), kept for every product like the theme.
+// Status colours never change with it.
+const showPalette = () => {
+  const current = document.documentElement.dataset.palette ?? 'amber';
+  for (const button of document.querySelectorAll('[data-palette-choice]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.paletteChoice === current));
+  }
+};
+document.addEventListener('click', (event) => {
+  const button = event.target instanceof Element ? event.target.closest('[data-palette-choice]') : null;
+  if (!button) return;
+  const choice = button.dataset.paletteChoice;
+  if (choice === 'amber') delete document.documentElement.dataset.palette;
+  else document.documentElement.dataset.palette = choice;
+  storage.set('switchyard.palette', choice === 'amber' ? null : choice);
+  showPalette();
+});
+showPalette();
+
 // A field with data-autosubmit submits its form as soon as its value changes (a filter select).
 document.addEventListener('change', (event) => {
   const field = event.target instanceof Element ? event.target.closest('[data-autosubmit]') : null;

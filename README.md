@@ -84,6 +84,19 @@ behaviours with its own prefix. Clicks are delegated, so HTML a page inserts lat
 | `data-autosubmit` | send the form when the field changes |
 | `data-menu` | a `<details>` menu that closes when the user clicks elsewhere |
 | `data-theme-choice` | the auto, light and dark buttons; the choice is kept in `localStorage` under `switchyard.theme` |
+| `data-palette-choice` | the palette buttons (`amber`, `cobalt`, `raspberry`, `contrast`, in a `.sy-swatches` group); the choice is kept under `switchyard.palette` |
+
+## Palettes
+
+Each user picks a palette on top of the theme: `amber` (the default), `cobalt`, `raspberry`, or
+`contrast` (amber, with stronger text and lines). It sets `data-palette` on `<html>`, before the first
+paint, and changes the accent tokens (`--sy-accent`, `--sy-accent-soft`, `--sy-accent-hover`,
+`--sy-on-accent`, `--sy-tint-accent` and the share fills), in light and dark.
+
+Status colours never follow the palette. A product draws a status with the tone classes or with
+`--sy-ok`, `--sy-warn`, `--sy-bad`, `--sy-violet` and `--sy-amber` (with `--sy-tint-amber`), the amber of
+"running" and of what nears a limit, which stays amber in every palette; `--sy-accent` is for what marks
+the product: links, focus, the primary button, the selected tab, charts.
 | `data-suite-search`, `data-suite-search-text` | the suite search dialog (Ctrl K) |
 
 ## Versioning

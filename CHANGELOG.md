@@ -7,6 +7,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-28
+
+### Added
+- Palettes: `data-palette` on `<html>` (`cobalt`, `raspberry`, `contrast`; amber when absent) changes the
+  accent in light and dark, and `contrast` also strengthens text and lines. `[data-palette-choice]`
+  buttons in a `.sy-swatches` group switch it and keep the choice in the browser (`switchyard.palette`),
+  applied before the first paint like the theme.
+- `--sy-amber` and `--sy-tint-amber`: the amber of statuses ("running", what nears a limit), which stays
+  the same in every palette.
+
+### Changed
+- The "running" tone, `.sy-count.running` and `.sy-dot.warning` use `--sy-amber` instead of the accent, so
+  a palette never changes what a status looks like.
+
 ## [1.1.0] - 2026-11-28
 
 ### Changed
