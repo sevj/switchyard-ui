@@ -7,6 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-28
+
+### Added
+- Three more palettes: `teal`, `iris` and `slate`.
+- Contrast on its own: `data-contrast` (`low` or `high`, normal when absent) with `[data-contrast-choice]`
+  buttons, kept in the browser (`switchyard.contrast`). It changes text, lines and surfaces, never the
+  accent, so it goes with any palette and theme.
+
+### Changed
+- The palette `contrast` of 1.2 becomes amber with high contrast: a browser that kept it switches over
+  on its next page, and `data-palette=contrast` still renders as before.
+
 ## [1.2.0] - 2026-11-28
 
 ### Added
