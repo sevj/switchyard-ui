@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-28
+
 ### Changed
 - `data-confirm` opens the suite's confirmation dialog (catalogue "Confirmations") instead of the browser's
   `confirm()`: the question, and with the new optional attributes `data-confirm-text`, `data-confirm-what`,
