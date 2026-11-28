@@ -141,6 +141,8 @@ pre.sy-code{margin:0;padding:18px 20px;font:12.5px/1.7 var(--sy-mono);color:var(
 .sy-flt .x{padding:0 2px}
 .sy-flt.query{flex:1 1 280px;cursor:text}
 .sy-flt.query input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--sy-text);font:12px var(--sy-mono)}
+.sy-flt select,.sy-flt input:not([type=search]){background:transparent;border:0;outline:0;color:var(--sy-text);font:500 12px var(--sy-mono);cursor:pointer;color-scheme:inherit}
+.sy-flt select option{background:var(--sy-panel);color:var(--sy-text)}
 .sy-btn.sm{height:28px;font-size:12px}
 .sy-kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 14px;font:12px var(--sy-mono)}
 .sy-kv>span:nth-child(odd){color:var(--sy-faint)}
