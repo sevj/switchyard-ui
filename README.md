@@ -23,7 +23,7 @@ Requires PHP 8.4 and Symfony 7.4 or 8.x. MIT licence.
 | Twig filters | `sy_number`, `sy_percent`, `sy_compact`, `sy_signed`, `sy_change`, `sy_truncate` |
 | Twig functions | `sy_asset(package, file)`, `sy_icon(name, size)`, `sy_token(action, subject)`, `sy_sparkline`, `sy_json`, `sy_ago` |
 | Signed forms | `Switchyard\Ui\Form\FormGuard`: HMAC of action and subject with `kernel.secret`, plus `Sec-Fetch-Site` and `Origin` checks |
-| Language | back office pages get `en` or `fr` (configured, else the browser's) |
+| Language | back office pages get `en` or `fr`: a `Switchyard\Ui\Locale\LocalePreferenceInterface` service (the user's choice) first, then the configured one, then the browser's |
 
 The components are drawn and validated in the catalogue first:
 [docs/design/ui-catalog.html](https://github.com/sevj/switchyard/blob/main/docs/design/ui-catalog.html).

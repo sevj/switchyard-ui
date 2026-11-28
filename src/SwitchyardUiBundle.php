@@ -8,6 +8,7 @@ use Switchyard\Ui\Asset\AssetController;
 use Switchyard\Ui\Asset\AssetPackages;
 use Switchyard\Ui\Form\FormGuard;
 use Switchyard\Ui\Locale\LocaleListener;
+use Switchyard\Ui\Locale\LocalePreferenceInterface;
 use Switchyard\Ui\Twig\UiExtension;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -17,6 +18,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 
 final class SwitchyardUiBundle extends AbstractBundle
 {
@@ -56,6 +58,8 @@ final class SwitchyardUiBundle extends AbstractBundle
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        $builder->registerForAutoconfiguration(LocalePreferenceInterface::class)->addTag('switchyard_ui.locale_preference');
+
         $services = $container->services();
 
         $services->set(AssetPackages::class)
@@ -70,7 +74,7 @@ final class SwitchyardUiBundle extends AbstractBundle
             ->args([service(AssetPackages::class), service('router'), service(FormGuard::class)])
             ->tag('twig.extension');
         $services->set(LocaleListener::class)
-            ->args([$config['route_prefixes'], $config['locale']])
+            ->args([$config['route_prefixes'], $config['locale'], tagged_iterator('switchyard_ui.locale_preference')])
             ->tag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'priority' => 20]);
     }
 }

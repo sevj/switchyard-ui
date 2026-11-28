@@ -121,6 +121,16 @@ final class BundleTest extends TestCase
         self::assertSame('fr', $this->kernel()->handle($request)->getContent());
     }
 
+    #[Test]
+    public function aLocalePreferenceWinsOverTheBrowserAndUnknownLanguagesAreIgnored(): void
+    {
+        $chosen = Request::create('/ops/hello', server: ['HTTP_ACCEPT_LANGUAGE' => 'en', 'HTTP_X_LOCALE' => 'fr']);
+        $unknown = Request::create('/ops/hello', server: ['HTTP_ACCEPT_LANGUAGE' => 'en', 'HTTP_X_LOCALE' => 'de']);
+
+        self::assertSame('fr', $this->kernel()->handle($chosen)->getContent());
+        self::assertSame('en', $this->kernel()->handle($unknown)->getContent());
+    }
+
     private function kernel(): UiKernel
     {
         return $this->kernel ?? throw new \LogicException('The kernel is not booted.');
@@ -183,6 +193,7 @@ final class UiKernel extends Kernel
             'asset_packages' => ['demo' => self::baseDir().'/public'],
         ]);
         $container->services()->set(HelloController::class)->public()->tag('controller.service_arguments');
+        $container->services()->set(HeaderLocale::class)->autoconfigure();
         $container->services()->set(SessionToucher::class)->tag('kernel.event_listener', ['event' => 'kernel.request', 'priority' => 8]);
     }
 
@@ -215,5 +226,13 @@ final class SessionToucher
         if ($event->getRequest()->headers->has('X-Touch-Session')) {
             $event->getRequest()->getSession()->set('touched', true);
         }
+    }
+}
+
+final class HeaderLocale implements \Switchyard\Ui\Locale\LocalePreferenceInterface
+{
+    public function preferredLocale(Request $request): ?string
+    {
+        return $request->headers->get('X-Locale');
     }
 }

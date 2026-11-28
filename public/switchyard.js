@@ -82,21 +82,22 @@ for (const menu of document.querySelectorAll('details[data-menu]')) {
   });
 }
 
-// Confirmation before a form that changes something is sent.
-for (const form of document.querySelectorAll('form[data-confirm]')) {
-  form.addEventListener('submit', (event) => {
-    if (!window.confirm(form.dataset.confirm)) event.preventDefault();
-  });
-}
+// Confirmation before a form that changes something is sent. Delegated, so forms a page loads later
+// (a tab fetched over HTTP) are covered too.
+document.addEventListener('submit', (event) => {
+  const form = event.target instanceof HTMLFormElement ? event.target : null;
+  if (form?.dataset.confirm !== undefined && !window.confirm(form.dataset.confirm)) event.preventDefault();
+});
 
 // Strong confirmation: the submit button stays disabled until the acknowledgement box is ticked.
-for (const box of document.querySelectorAll('[data-ack]')) {
+const syncAck = (box) => {
   const target = box.form?.querySelector('[data-ack-target]');
-  if (!target) continue;
-  const sync = () => { target.disabled = !box.checked; };
-  box.addEventListener('change', sync);
-  sync();
-}
+  if (target) target.disabled = !box.checked;
+};
+for (const box of document.querySelectorAll('[data-ack]')) syncAck(box);
+document.addEventListener('change', (event) => {
+  if (event.target instanceof HTMLInputElement && event.target.matches('[data-ack]')) syncAck(event.target);
+});
 
 // Theme: auto, light or dark, kept for every product of the suite.
 const themeButtons = [...document.querySelectorAll('[data-theme-choice]')];
@@ -114,3 +115,9 @@ for (const button of themeButtons) {
   });
 }
 showTheme();
+
+// A field with data-autosubmit submits its form as soon as its value changes (a filter select).
+document.addEventListener('change', (event) => {
+  const field = event.target instanceof Element ? event.target.closest('[data-autosubmit]') : null;
+  field?.form?.requestSubmit();
+});

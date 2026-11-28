@@ -5,6 +5,25 @@ All notable changes to **switchyard-ui** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is 0.x, a minor release may break.
 
+## [Unreleased]
+
+### Added
+- `Switchyard\Ui\Locale\LocalePreferenceInterface`: a service implementing it (tagged
+  `switchyard_ui.locale_preference` automatically) gives the request's language, such as the logged-in
+  user's; it wins over `switchyard_ui.locale` and the browser's language. switchyard-kit uses it for the
+  language each user chooses.
+- `data-autosubmit` on a field submits its form when the value changes, for filter selects.
+- A `<select>` or a date `<input>` inside a `.sy-flt` filter chip is styled like the chip's value.
+- `.sy-tr.warn`: a table row tinted for a warning, next to `.sy-tr.bad`.
+
+### Changed
+- `form[data-confirm]`, `[data-ack]` and `[data-autosubmit]` are handled by delegation: forms a page inserts
+  later (a tab loaded over HTTP) get their confirmation too.
+
+### Fixed
+- Rows dimmed by the page filter (`/`) stayed fully visible: `.sy-tr.dim` and any other dimmed
+  `[data-search-text]` element are now faded.
+
 ## [0.1.3] - 2026-11-28
 
 ### Fixed
