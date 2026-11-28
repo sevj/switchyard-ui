@@ -223,6 +223,24 @@ document.addEventListener('click', (event) => {
 });
 showPalette();
 
+// Contrast: low, normal or high, on top of any palette and theme.
+const showContrast = () => {
+  const current = document.documentElement.dataset.contrast ?? 'normal';
+  for (const button of document.querySelectorAll('[data-contrast-choice]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.contrastChoice === current));
+  }
+};
+document.addEventListener('click', (event) => {
+  const button = event.target instanceof Element ? event.target.closest('[data-contrast-choice]') : null;
+  if (!button) return;
+  const choice = button.dataset.contrastChoice;
+  if (choice === 'normal') delete document.documentElement.dataset.contrast;
+  else document.documentElement.dataset.contrast = choice;
+  storage.set('switchyard.contrast', choice === 'normal' ? null : choice);
+  showContrast();
+});
+showContrast();
+
 // A field with data-autosubmit submits its form as soon as its value changes (a filter select).
 document.addEventListener('change', (event) => {
   const field = event.target instanceof Element ? event.target.closest('[data-autosubmit]') : null;

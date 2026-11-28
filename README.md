@@ -84,14 +84,20 @@ behaviours with its own prefix. Clicks are delegated, so HTML a page inserts lat
 | `data-autosubmit` | send the form when the field changes |
 | `data-menu` | a `<details>` menu that closes when the user clicks elsewhere |
 | `data-theme-choice` | the auto, light and dark buttons; the choice is kept in `localStorage` under `switchyard.theme` |
-| `data-palette-choice` | the palette buttons (`amber`, `cobalt`, `raspberry`, `contrast`, in a `.sy-swatches` group); the choice is kept under `switchyard.palette` |
+| `data-palette-choice` | the palette buttons (`amber`, `cobalt`, `raspberry`, `teal`, `iris`, `slate`, in a `.sy-swatches` group); the choice is kept under `switchyard.palette` |
+| `data-contrast-choice` | the contrast buttons (`low`, `normal`, `high`); the choice is kept under `switchyard.contrast` |
 
 ## Palettes
 
-Each user picks a palette on top of the theme: `amber` (the default), `cobalt`, `raspberry`, or
-`contrast` (amber, with stronger text and lines). It sets `data-palette` on `<html>`, before the first
-paint, and changes the accent tokens (`--sy-accent`, `--sy-accent-soft`, `--sy-accent-hover`,
-`--sy-on-accent`, `--sy-tint-accent` and the share fills), in light and dark.
+Each user picks a palette on top of the theme: `amber` (the default), `cobalt`, `raspberry`, `teal`,
+`iris` or `slate`. It sets `data-palette` on `<html>`, before the first paint, and changes the accent
+tokens (`--sy-accent`, `--sy-accent-soft`, `--sy-accent-hover`, `--sy-on-accent`, `--sy-tint-accent` and
+the share fills), in light and dark.
+
+Contrast is set apart, with `data-contrast` (`low`, `high`; normal when absent) and
+`[data-contrast-choice]` buttons (`low`, `normal`, `high`), kept under `switchyard.contrast`: it softens
+or strengthens text, lines and surfaces, never the accent, so any palette goes with any contrast. The
+1.2 palette `contrast` still works and is read as amber with high contrast.
 
 Status colours never follow the palette. A product draws a status with the tone classes or with
 `--sy-ok`, `--sy-warn`, `--sy-bad`, `--sy-violet` and `--sy-amber` (with `--sy-tint-amber`), the amber of
