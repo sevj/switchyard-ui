@@ -6,6 +6,7 @@ namespace Switchyard\Ui\Tests\Integration;
 
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Switchyard\Ui\Asset\AssetPackages;
 use Switchyard\Ui\Asset\AssetRoutes;
 use Switchyard\Ui\SwitchyardUiBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
@@ -17,6 +18,8 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Routing\RouteCollection;
@@ -59,6 +62,32 @@ final class BundleTest extends TestCase
     }
 
     #[Test]
+    public function theAssetRouteKeepsItsCachingWhenTheFirewallUsedTheSession(): void
+    {
+        $request = Request::create('/ops/assets/ui/switchyard.css?v=1', server: ['HTTP_X_TOUCH_SESSION' => '1']);
+        $response = $this->kernel()->handle($request);
+
+        self::assertTrue($request->getSession()->get('touched'));
+        self::assertStringContainsString('public', (string) $response->headers->get('Cache-Control'));
+        self::assertStringContainsString('max-age=31536000', (string) $response->headers->get('Cache-Control'));
+        self::assertFalse($response->headers->has(AbstractSessionListener::NO_AUTO_CACHE_CONTROL_HEADER));
+    }
+
+    #[Test]
+    public function theStylesheetLoadsTheFontsByTheVersionTheHeadPreloads(): void
+    {
+        $container = $this->kernel()->getContainer()->get('test.service_container');
+        self::assertInstanceOf(ContainerInterface::class, $container);
+        $packages = $container->get(AssetPackages::class);
+        self::assertInstanceOf(AssetPackages::class, $packages);
+        $css = (string) file_get_contents(\dirname(__DIR__, 2).'/public/switchyard.css');
+
+        foreach (['inter', 'jetbrains-mono'] as $font) {
+            self::assertStringContainsString(\sprintf('url(fonts/%s.woff2?v=%s)', $font, $packages->version('ui', 'fonts/'.$font.'.woff2')), $css, 'Update the ?v= of the font in switchyard.css after changing the font file.');
+        }
+    }
+
+    #[Test]
     public function theAssetRouteServesAProductPackageAndRefusesUnknownFiles(): void
     {
         self::assertSame(200, $this->kernel()->handle(Request::create('/ops/assets/demo/demo.css'))->getStatusCode());
@@ -78,6 +107,7 @@ final class BundleTest extends TestCase
 
         self::assertMatchesRegularExpression('#href="/ops/assets/ui/switchyard\.css\?v=[0-9a-f]{10}"#', $html);
         self::assertStringContainsString('src="/ops/assets/ui/switchyard.js?v=', $html);
+        self::assertMatchesRegularExpression('#<link rel="preload" href="/ops/assets/ui/fonts/inter\.woff2\?v=[0-9a-f]{10}" as="font" type="font/woff2" crossorigin>#', $html);
         self::assertMatchesRegularExpression('#<svg class="sy-icon sm" aria-hidden="true"><use href="/ops/assets/ui/icons\.svg\?v=[0-9a-f]{10}\#relaunch"></use></svg>#', $html);
         self::assertStringContainsString("12\u{202F}480 1.25%", $html);
         self::assertStringContainsString('/ops/assets/demo/demo.css?v=', $html);
@@ -147,12 +177,13 @@ final class UiKernel extends Kernel
 
     protected function configureContainer(ContainerConfigurator $container): void
     {
-        $container->extension('framework', ['secret' => 'test', 'test' => true]);
+        $container->extension('framework', ['secret' => 'test', 'test' => true, 'session' => ['storage_factory_id' => 'session.storage.factory.mock_file']]);
         $container->extension('switchyard_ui', [
             'route_prefixes' => ['demo_'],
             'asset_packages' => ['demo' => self::baseDir().'/public'],
         ]);
         $container->services()->set(HelloController::class)->public()->tag('controller.service_arguments');
+        $container->services()->set(SessionToucher::class)->tag('kernel.event_listener', ['event' => 'kernel.request', 'priority' => 8]);
     }
 
     public function loadRoutes(LoaderInterface $loader): RouteCollection
@@ -174,5 +205,15 @@ final class HelloController
     public function __invoke(Request $request): Response
     {
         return new Response($request->getLocale());
+    }
+}
+
+final class SessionToucher
+{
+    public function __invoke(RequestEvent $event): void
+    {
+        if ($event->getRequest()->headers->has('X-Touch-Session')) {
+            $event->getRequest()->getSession()->set('touched', true);
+        }
     }
 }

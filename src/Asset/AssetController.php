@@ -7,6 +7,7 @@ namespace Switchyard\Ui\Asset;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -37,6 +38,7 @@ final readonly class AssetController
         if ($request->query->has('v')) {
             $response->headers->addCacheControlDirective('immutable');
         }
+        $response->headers->set(AbstractSessionListener::NO_AUTO_CACHE_CONTROL_HEADER, 'true');
         $response->isNotModified($request);
 
         return $response;

@@ -1,8 +1,8 @@
 /* switchyard-ui: tokens, themes and the shared building blocks. Classes are prefixed sy-. */
 @layer switchyard;
 
-@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter.woff2) format('woff2')}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/jetbrains-mono.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter.woff2?v=5cd72e03bb) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/jetbrains-mono.woff2?v=719701f7bc) format('woff2')}
 :root{
   --sy-bar:#08090A;--sy-scrim:rgba(5,6,7,.62);--sy-cyan:#3FD3E6;--sy-pink:#F28AB5;--sy-blue:#6AA6FF;--sy-teal:#4FD1C5;
   --sy-bg:#0D0E10;--sy-side:#0F1012;--sy-panel:#131518;--sy-block:#15171A;--sy-raise:#1A1D21;--sy-hover:#22262B;--sy-sel:#2A2E34;
