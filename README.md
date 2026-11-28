@@ -15,7 +15,7 @@ Requires PHP 8.4 and Symfony 7.4 or 8.x. MIT licence.
 | Piece | Name |
 | --- | --- |
 | Stylesheet | `public/switchyard.css`: tokens (`--sy-*`), dark, light and automatic themes, every class prefixed `sy-`, inside `@layer switchyard`; a product appends its own rules to the same layer, so selector specificity decides as in one stylesheet |
-| Script | `public/switchyard.js`: page filter (`/`), tabs, copy, confirmations, theme choice |
+| Script | `public/switchyard.js`: page filter (`/`), tabs, copy, confirmations, theme choice, suite search dialog (Ctrl K) |
 | Fonts | Inter and JetBrains Mono, shipped with their OFL licences |
 | Icons | `public/icons.svg`, drawn with `sy_icon(name, size)` |
 | Head | `@SwitchyardUi/_head.html.twig`: theme bootstrap, stylesheet and script |
