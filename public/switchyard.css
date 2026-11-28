@@ -376,4 +376,6 @@ summary.sy-launch::-webkit-details-marker,summary.sy-bar-user::-webkit-details-m
 .sy-launcher>.sy-menu,.sy-user>.sy-menu{position:absolute;z-index:20;top:calc(100% + 4px);left:0;max-width:calc(100vw - 32px);box-shadow:0 12px 32px rgba(0,0,0,.3)}
 .sy-user>.sy-menu{left:auto;right:0}
 .sy-launcher>.sy-menu a>svg,.sy-launcher>.sy-menu a>img{flex:none}
+.sy-confirm{padding:0;margin:auto;color:var(--sy-text)}
+.sy-confirm::backdrop{background:var(--sy-scrim)}
 }
