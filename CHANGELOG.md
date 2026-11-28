@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   language each user chooses.
 - `data-autosubmit` on a field submits its form when the value changes, for filter selects.
 - A `<select>` or a date `<input>` inside a `.sy-flt` filter chip is styled like the chip's value.
+- `.sy-tr.warn`: a table row tinted for a warning, next to `.sy-tr.bad`.
 
 ### Changed
 - `form[data-confirm]`, `[data-ack]` and `[data-autosubmit]` are handled by delegation: forms a page inserts

@@ -246,6 +246,7 @@ pre.sy-code.md b{color:var(--sy-text);font-weight:600}
 .sy-tr.head>*{font:500 10px var(--sy-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sy-faint);padding-top:9px;padding-bottom:9px;border-bottom-color:var(--sy-line)}
 a.sy-tr:hover>*{background:var(--sy-row-hover);color:var(--sy-text-strong)}
 .sy-tr.bad>*{background:var(--sy-row-bad)}
+.sy-tr.warn>*{background:var(--sy-row-warn)}
 .sy-tr.sel>*{background:var(--sy-row-sel)}
 .sy-tr .r{justify-content:flex-end;text-align:right}
 .sy-tr .strong{color:var(--sy-text);font:600 13px var(--sy-sans)}
