@@ -5,6 +5,15 @@ All notable changes to **switchyard-ui** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is 0.x, a minor release may break.
 
+## [Unreleased]
+
+### Fixed
+- Assets kept no cache behind a firewall that uses the session: Symfony turned their headers into
+  `private, max-age=0`, so every page revalidated the stylesheet and the fonts, and the text moved when
+  the fonts swapped in. The asset route now keeps its own cache headers.
+- The fonts are loaded by version (`?v=` of their content), cached for a year like the stylesheet, and
+  preloaded by the head, so pages paint in the right font from the start.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
