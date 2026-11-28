@@ -6,6 +6,7 @@ namespace Switchyard\Ui;
 
 use Switchyard\Ui\Asset\AssetController;
 use Switchyard\Ui\Asset\AssetPackages;
+use Switchyard\Ui\Asset\AssetRouteLoader;
 use Switchyard\Ui\Form\FormGuard;
 use Switchyard\Ui\Locale\LocaleListener;
 use Switchyard\Ui\Locale\LocalePreferenceInterface;
@@ -68,6 +69,8 @@ final class SwitchyardUiBundle extends AbstractBundle
             ->args([service(AssetPackages::class)])
             ->public()
             ->tag('controller.service_arguments');
+        $services->set(AssetRouteLoader::class)
+            ->tag('routing.loader');
         $services->set(FormGuard::class)
             ->args([param('kernel.secret'), service('request_stack')->nullOnInvalid()]);
         $services->set(UiExtension::class)

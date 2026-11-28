@@ -6,6 +6,10 @@ namespace Switchyard\Ui\Asset;
 
 /**
  * The public directories the asset route serves, by package name ("ui" is this package).
+ *
+ * Configured through switchyard_ui.asset_packages.
+ *
+ * @internal
  */
 final class AssetPackages
 {

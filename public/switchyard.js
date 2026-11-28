@@ -33,47 +33,48 @@ if (search) {
 }
 
 // Tabs: [data-tabs] holding [role=tab] buttons with aria-controls; data-tabs-hash keeps the tab in the URL.
-for (const tabs of document.querySelectorAll('[data-tabs]')) {
-  const buttons = [...tabs.querySelectorAll('[role=tab]')];
-  const select = (button) => {
-    for (const other of buttons) {
-      const selected = other === button;
-      other.setAttribute('aria-selected', String(selected));
-      document.getElementById(other.getAttribute('aria-controls')).hidden = !selected;
-    }
-  };
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
-      select(button);
-      if ('tabsHash' in tabs.dataset) history.replaceState(null, '', `#${button.dataset.hash}`);
-    });
+// Clicks are delegated, so tabs, copy buttons and kept hashes in HTML a page inserts later work too.
+const selectTab = (tabs, button) => {
+  for (const other of tabs.querySelectorAll('[role=tab]')) {
+    const selected = other === button;
+    other.setAttribute('aria-selected', String(selected));
+    const panel = document.getElementById(other.getAttribute('aria-controls'));
+    if (panel) panel.hidden = !selected;
   }
-  if ('tabsHash' in tabs.dataset) {
-    const wanted = buttons.find((button) => `#${button.dataset.hash}` === location.hash);
-    if (wanted) select(wanted);
-  }
-}
-
-for (const link of document.querySelectorAll('a[data-keep-hash]')) {
-  link.addEventListener('click', () => { link.hash = location.hash; });
+};
+for (const tabs of document.querySelectorAll('[data-tabs][data-tabs-hash]')) {
+  const wanted = [...tabs.querySelectorAll('[role=tab]')].find((button) => `#${button.dataset.hash}` === location.hash);
+  if (wanted) selectTab(tabs, wanted);
 }
 
 // Copy to clipboard: [data-copy] holds the text, an optional [data-copy-label] shows data-done for a moment.
-for (const button of document.querySelectorAll('[data-copy]')) {
-  button.addEventListener('click', async () => {
-    const label = button.querySelector('[data-copy-label]');
-    try {
-      await navigator.clipboard.writeText(button.dataset.copy);
-    } catch {
-      return;
-    }
-    if (label) {
-      const text = label.textContent;
-      label.textContent = label.dataset.done;
-      setTimeout(() => { label.textContent = text; }, 1500);
-    }
-  });
-}
+const copy = async (button) => {
+  const label = button.querySelector('[data-copy-label]');
+  try {
+    await navigator.clipboard.writeText(button.dataset.copy);
+  } catch {
+    return;
+  }
+  if (label) {
+    const text = label.textContent;
+    label.textContent = label.dataset.done;
+    setTimeout(() => { label.textContent = text; }, 1500);
+  }
+};
+
+document.addEventListener('click', (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  const tab = target?.closest('[data-tabs] [role=tab]');
+  if (tab) {
+    const tabs = tab.closest('[data-tabs]');
+    selectTab(tabs, tab);
+    if ('tabsHash' in tabs.dataset) history.replaceState(null, '', `#${tab.dataset.hash}`);
+  }
+  const kept = target?.closest('a[data-keep-hash]');
+  if (kept) kept.hash = location.hash;
+  const copyButton = target?.closest('[data-copy]');
+  if (copyButton) copy(copyButton);
+});
 
 // Menus built on <details data-menu> close when the user clicks elsewhere.
 for (const menu of document.querySelectorAll('details[data-menu]')) {
