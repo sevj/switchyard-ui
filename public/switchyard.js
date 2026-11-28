@@ -114,3 +114,8 @@ for (const button of themeButtons) {
   });
 }
 showTheme();
+
+// A field with data-autosubmit submits its form as soon as its value changes (a filter select).
+for (const field of document.querySelectorAll('[data-autosubmit]')) {
+  field.addEventListener('change', () => field.form?.requestSubmit());
+}

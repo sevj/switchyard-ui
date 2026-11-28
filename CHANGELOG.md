@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   `switchyard_ui.locale_preference` automatically) gives the request's language, such as the logged-in
   user's; it wins over `switchyard_ui.locale` and the browser's language. switchyard-kit uses it for the
   language each user chooses.
+- `data-autosubmit` on a field submits its form when the value changes, for filter selects.
 
 ### Fixed
 - Rows dimmed by the page filter (`/`) stayed fully visible: `.sy-tr.dim` and any other dimmed
