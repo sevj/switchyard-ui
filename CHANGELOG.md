@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   language each user chooses.
 - `data-autosubmit` on a field submits its form when the value changes, for filter selects.
 
+### Changed
+- `form[data-confirm]`, `[data-ack]` and `[data-autosubmit]` are handled by delegation: forms a page inserts
+  later (a tab loaded over HTTP) get their confirmation too.
+
 ### Fixed
 - Rows dimmed by the page filter (`/`) stayed fully visible: `.sy-tr.dim` and any other dimmed
   `[data-search-text]` element are now faded.
