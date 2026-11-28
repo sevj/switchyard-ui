@@ -115,6 +115,9 @@ button{font:inherit}
 .sy-btn.pri:hover{background:var(--sy-accent-hover);color:var(--sy-on-accent)}
 .sy-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--sy-line);border:1px solid var(--sy-line);margin-bottom:24px}
 .sy-stat{background:var(--sy-panel);padding:14px 18px}
+.sy-stat .v.ok{color:var(--sy-ok)}
+.sy-stat .v.warning{color:var(--sy-warn)}
+.sy-stat .v.bad{color:var(--sy-bad)}
 .sy-page-tabs{padding:0;margin:0 0 24px}
 .sy-page-tabs>[role=tablist]{margin-left:-16px}
 .sy-page-tabs [role=tab]{height:40px;padding:0 16px;font-size:13px}
@@ -349,6 +352,8 @@ a.sy-tr:hover>*{background:var(--sy-row-hover);color:var(--sy-text-strong)}
 .sy-feed-row:last-child{border-bottom:0}
 .sy-feed-row time{color:var(--sy-faint)}
 .sy-feed-row .sy-dot{align-self:center}
+.sy-feed-row a{color:inherit;text-decoration:none}
+.sy-feed-row a:hover{text-decoration:underline}
 .sy-feed-row.fresh{animation:sy-fresh 1.6s ease-out}
 @keyframes sy-fresh{from{background:var(--sy-tint-accent)}to{background:transparent}}
 .sy-step.custom{--st:var(--step-tone)}
