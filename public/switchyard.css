@@ -79,9 +79,9 @@ button{font:inherit}
 .sy-search input::placeholder{color:var(--sy-faint)}
 .sy-search kbd{font:11px var(--sy-mono);color:var(--sy-faint);border:1px solid var(--sy-line-strong);padding:1px 5px}
 .sy-segs{display:flex;background:var(--sy-panel);border:1px solid var(--sy-line);padding:1px}
-.sy-seg{display:inline-flex;align-items:center;height:30px;padding:0 12px;color:var(--sy-muted);font:500 12px var(--sy-mono)}
+.sy-seg{display:inline-flex;align-items:center;height:30px;padding:0 12px;color:var(--sy-muted);font:500 12px var(--sy-mono);background:none;border:0;cursor:pointer}
 .sy-seg:hover{color:var(--sy-text)}
-.sy-seg.sel{background:var(--sy-sel);color:var(--sy-text-strong)}
+.sy-seg.sel,.sy-seg[aria-pressed="true"],.sy-seg[aria-selected="true"]{background:var(--sy-sel);color:var(--sy-text-strong)}
 .sy-btn{height:32px;padding:0 12px;background:var(--sy-raise);border:1px solid var(--sy-line-strong);color:var(--sy-btn-text);font:500 13px var(--sy-sans);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 .sy-btn:hover{background:var(--sy-hover);color:var(--sy-btn-text)}
 .sy-dot{width:7px;height:7px;flex:none;display:inline-block}
