@@ -5,6 +5,21 @@ All notable changes to **switchyard-ui** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is 0.x, a minor release may break.
 
+## [Unreleased]
+
+### Added
+- Suite search dialog (Ctrl K): an element with `data-suite-search="<url>"` (a link, a button or the suite
+  bar's search form) opens a dialog that asks `<url>?q=…&format=json` as the user types (debounced, the
+  previous request aborted) and lists the results grouped by product and type, with a chip per product to
+  narrow them. ↑ ↓ move, Enter opens the selected result (Ctrl Enter in a new tab), Shift Enter or Enter
+  without results opens the full search page, Escape or a click outside closes. The footer names the
+  products that ran late or failed. `data-suite-search-text` holds the dialog's translated text as JSON
+  (`label`, `placeholder`, `all`, `short`, `none`, `error`, `late`, `failed`, `summary`, `summary_one` for a
+  single result in languages that make the difference, `hint`), with
+  English defaults. Results are built as text, and only http(s) links are kept. Without the script the
+  element still leads to the full search page.
+- `.sy-palette`: the dialog's look, on a native `<dialog>` with the theme's scrim.
+
 ## [0.1.4] - 2026-11-28
 
 ### Added

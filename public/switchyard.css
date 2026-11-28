@@ -285,6 +285,19 @@ a.sy-tr:hover>*{background:var(--sy-row-hover);color:var(--sy-text-strong)}
 .sy-dialog .body{padding:12px 20px;display:flex;flex-direction:column;gap:14px}
 .sy-dialog footer{padding:14px 20px;border-top:1px solid var(--sy-line);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .sy-dialog .what{font:12px var(--sy-mono);background:var(--sy-sunken);border:1px solid var(--sy-line);padding:8px 10px;color:var(--sy-text)}
+.sy-palette{padding:0;margin:12vh auto auto;width:640px;max-width:calc(100vw - 32px);max-height:76vh;color:var(--sy-text);flex-direction:column;overflow:hidden}
+.sy-palette[open]{display:flex}
+.sy-palette::backdrop{background:var(--sy-scrim)}
+.sy-palette .body{padding:16px 20px 12px;gap:12px}
+.sy-palette .sy-search{width:100%;height:40px;margin:0}
+.sy-palette .sy-search input{font-size:14px}
+.sy-palette .sy-search input::-webkit-search-cancel-button{display:none}
+.sy-palette .sy-filters{margin:0}
+.sy-palette .sy-table-wrap{container-type:normal;flex:1;min-height:0;overflow-y:auto;border-top:1px solid var(--sy-line)}
+.sy-palette .sy-table{--cols:40px minmax(0,1fr)}
+.sy-palette .sy-group{cursor:default}
+.sy-palette .sy-empty{border-top:1px solid var(--sy-line)}
+.sy-palette[aria-busy] .sy-foot span:last-child{opacity:.5}
 .sy-btn.icon{width:32px;padding:0;justify-content:center}
 .sy-btn.icon.sm{width:28px}
 .sy-switch{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1px solid var(--sy-line);background:var(--sy-panel);cursor:pointer}

@@ -121,3 +121,273 @@ document.addEventListener('change', (event) => {
   const field = event.target instanceof Element ? event.target.closest('[data-autosubmit]') : null;
   field?.form?.requestSubmit();
 });
+
+// Suite search (Ctrl K): [data-suite-search=url] on a link, button or form opens a dialog that asks
+// url?q=…&format=json as the user types and lists the results by product and type. Without the script
+// the element still leads to the full search page. data-suite-search-text holds the dialog's text as
+// JSON (keys below), already translated; %query%, %count%, %products%, %ms% and %product% are filled in.
+const suiteTrigger = document.querySelector('[data-suite-search]');
+if (suiteTrigger && typeof HTMLDialogElement === 'function') {
+  const url = suiteTrigger.dataset.suiteSearch || suiteTrigger.getAttribute('href') || suiteTrigger.getAttribute('action');
+  let text = {};
+  try { text = JSON.parse(suiteTrigger.dataset.suiteSearchText || '{}'); } catch {}
+  const defaults = {
+    label: 'Search the suite',
+    placeholder: 'Search every product…',
+    all: 'every product',
+    short: 'Type at least 2 characters.',
+    none: 'Nothing found for “%query%”.',
+    error: 'The search did not answer. Try again, or press Shift Enter for the full search page.',
+    late: '%product% did not answer in time',
+    failed: '%product% could not search',
+    summary: '%count% results · %products% products answered in %ms% ms',
+    summary_one: '%count% result · %products% product answered in %ms% ms',
+    hint: '↑ ↓ move · ↵ open · esc close',
+  };
+  const t = (key, values = {}) => String(text[key] ?? defaults[key] ?? key)
+    .replace(/%(\w+)%/g, (match, name) => (name in values ? String(values[name]) : match));
+
+  const el = (tag, className, content) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (content !== undefined) node.textContent = content;
+    return node;
+  };
+  // Only web links become results: a provider's URL never runs script.
+  const safeHref = (href) => {
+    try {
+      const target = new URL(href, location.href);
+      return target.protocol === 'http:' || target.protocol === 'https:' ? target.href : null;
+    } catch { return null; }
+  };
+  const searchUrl = (query, json) => {
+    const target = new URL(url, location.href);
+    if (query) target.searchParams.set('q', query);
+    if (json) target.searchParams.set('format', 'json');
+    return target;
+  };
+
+  const dialog = el('dialog', 'sy-dialog sy-palette');
+  dialog.setAttribute('aria-label', t('label'));
+  const body = el('div', 'body');
+  const field = el('label', 'sy-search');
+  field.insertAdjacentHTML('afterbegin', '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="stroke: var(--sy-faint)" stroke-width="1.4" aria-hidden="true"><circle cx="6" cy="6" r="4.5"></circle><path d="m9.5 9.5 3 3"></path></svg>');
+  field.append(el('span', 'sy-sr', t('label')));
+  const input = el('input');
+  Object.assign(input, { type: 'search', placeholder: t('placeholder'), autocomplete: 'off', spellcheck: false });
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-controls', 'sy-palette-results');
+  input.setAttribute('aria-expanded', 'false');
+  field.append(input, el('kbd', '', 'esc'));
+  const chips = el('div', 'sy-filters');
+  chips.setAttribute('role', 'group');
+  body.append(field, chips);
+  const list = el('div', 'sy-table-wrap');
+  const table = el('div', 'sy-table');
+  table.id = 'sy-palette-results';
+  table.setAttribute('role', 'listbox');
+  table.setAttribute('aria-label', t('label'));
+  list.append(table);
+  const message = el('div', 'sy-empty');
+  message.setAttribute('aria-live', 'polite');
+  const foot = el('div', 'sy-foot');
+  const status = el('span');
+  foot.append(el('span', '', t('hint')), status);
+  dialog.append(body, message, list, foot);
+  document.body.append(dialog);
+
+  let answer = null;
+  let product = null;
+  let options = [];
+  let selected = -1;
+  let pending = null;
+  let timer = 0;
+
+  const select = (index) => {
+    if (options.length === 0) {
+      selected = -1;
+      input.removeAttribute('aria-activedescendant');
+      return;
+    }
+    selected = (index + options.length) % options.length;
+    options.forEach((option, i) => {
+      option.classList.toggle('sel', i === selected);
+      option.setAttribute('aria-selected', String(i === selected));
+    });
+    input.setAttribute('aria-activedescendant', options[selected].id);
+    options[selected].scrollIntoView({ block: 'nearest' });
+  };
+
+  const say = (line) => {
+    message.textContent = line;
+    message.hidden = line === '';
+  };
+
+  const render = () => {
+    table.replaceChildren();
+    chips.replaceChildren();
+    options = [];
+    const groups = answer?.groups ?? [];
+    const products = [...new Set(groups.map((group) => group.product))];
+    if (product !== null && !products.includes(product)) product = null;
+    // One chip per product that answered, to narrow the list without asking again.
+    if (products.length > 1) {
+      for (const choice of [null, ...products]) {
+        const chip = el('button', 'sy-flt' + (choice === product ? ' on' : ''));
+        chip.type = 'button';
+        chip.setAttribute('aria-pressed', String(choice === product));
+        chip.append(choice === product ? el('b', '', choice ?? t('all')) : (choice ?? t('all')));
+        chip.addEventListener('click', () => { product = choice; render(); input.focus(); });
+        chips.append(chip);
+      }
+    }
+    chips.hidden = products.length < 2;
+    for (const group of groups) {
+      if (product !== null && group.product !== product) continue;
+      const heading = el('div', 'sy-group', `${group.product} · ${String(group.type).toLowerCase()}`);
+      heading.setAttribute('role', 'presentation');
+      heading.append(el('span', 'n', String(group.results.length)));
+      table.append(heading);
+      for (const result of group.results) {
+        const href = safeHref(result.url);
+        if (href === null) continue;
+        const row = el('a', 'sy-tr' + (result.tone === 'bad' ? ' bad' : result.tone === 'warning' ? ' warn' : ''));
+        row.href = href;
+        row.id = `sy-palette-${options.length}`;
+        row.tabIndex = -1;
+        row.setAttribute('role', 'option');
+        const dot = el('span');
+        dot.append(el('span', `sy-dot ${result.tone ?? 'neutral'}`));
+        const label = el('span', 'cell-stack');
+        label.append(el('span', 'strong', result.label));
+        if (result.secondary) label.append(el('small', '', result.secondary));
+        row.append(dot, label);
+        const index = options.length;
+        row.addEventListener('mousemove', () => { if (selected !== index) select(index); });
+        table.append(row);
+        options.push(row);
+      }
+    }
+    list.hidden = options.length === 0;
+    input.setAttribute('aria-expanded', String(options.length > 0));
+    select(0);
+    const left = [
+      ...(answer?.late ?? []).map((name) => t('late', { product: name })),
+      ...(answer?.failed ?? []).map((name) => t('failed', { product: name })),
+    ];
+    // summary_one, when given, is used where the page's language says the count is singular.
+    let plural = answer?.count === 1 ? 'one' : 'other';
+    try { plural = new Intl.PluralRules(document.documentElement.lang || undefined).select(answer?.count ?? 0); } catch {}
+    const summaryKey = plural === 'one' && ('summary_one' in text || !('summary' in text)) ? 'summary_one' : 'summary';
+    const summary = answer && answer.count > 0 ? [t(summaryKey, { count: answer.count, products: products.length, ms: answer.took_ms })] : [];
+    status.textContent = [...summary, ...left].join(' · ');
+  };
+
+  const run = () => {
+    const query = input.value.trim();
+    pending?.abort();
+    pending = null;
+    dialog.removeAttribute('aria-busy');
+    if (query.length < 2) {
+      answer = null;
+      render();
+      say(query === '' ? '' : t('short'));
+      return;
+    }
+    const controller = new AbortController();
+    pending = controller;
+    dialog.setAttribute('aria-busy', 'true');
+    fetch(searchUrl(query, true), { headers: { Accept: 'application/json' }, credentials: 'same-origin', signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then((data) => {
+        if (pending !== controller) return;
+        answer = data;
+        render();
+        say(data.count > 0 ? '' : t('none', { query }));
+      })
+      .catch((error) => {
+        if (error.name === 'AbortError' || pending !== controller) return;
+        answer = null;
+        render();
+        say(t('error'));
+      })
+      .finally(() => {
+        if (pending !== controller) return;
+        pending = null;
+        dialog.removeAttribute('aria-busy');
+      });
+  };
+
+  const open = (query = '') => {
+    if (dialog.open) {
+      input.focus();
+      input.select();
+      return;
+    }
+    input.value = query;
+    answer = null;
+    product = null;
+    render();
+    say('');
+    dialog.showModal();
+    input.focus();
+    input.select();
+    if (query.trim().length >= 2) run();
+  };
+
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(run, 150);
+  });
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      // A search field would spend the first Escape on clearing itself: close at once instead.
+      event.preventDefault();
+      dialog.close();
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      select(selected + (event.key === 'ArrowDown' ? 1 : -1));
+    } else if (event.key === 'Enter' && !event.isComposing) {
+      // Enter opens the selected result; Shift Enter, or Enter without results, the full search page.
+      event.preventDefault();
+      const query = input.value.trim();
+      const href = selected >= 0 && !event.shiftKey ? options[selected].href : (query.length >= 2 ? searchUrl(query, false).href : null);
+      if (href === null) return;
+      if (event.ctrlKey || event.metaKey) window.open(href, '_blank', 'noopener');
+      else location.assign(href);
+    }
+  });
+  // A click on the backdrop, outside the dialog's box, closes it.
+  dialog.addEventListener('click', (event) => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    pending?.abort();
+    pending = null;
+    clearTimeout(timer);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      open();
+    }
+  });
+  if (suiteTrigger instanceof HTMLFormElement) {
+    const typed = suiteTrigger.querySelector('input');
+    suiteTrigger.addEventListener('submit', (event) => { event.preventDefault(); open(typed?.value ?? ''); });
+    typed?.addEventListener('focus', () => { const value = typed.value; typed.blur(); open(value); });
+  } else {
+    suiteTrigger.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+      event.preventDefault();
+      open();
+    });
+  }
+}
