@@ -348,6 +348,7 @@ summary.sy-launch,summary.sy-bar-user{list-style:none;cursor:pointer}
 summary.sy-launch::-webkit-details-marker,summary.sy-bar-user::-webkit-details-marker{display:none}
 .sy-launcher,.sy-user{position:relative}
 .sy-launcher[open]>summary.sy-launch,.sy-user[open]>summary.sy-bar-user{background:var(--sy-hover)}
-.sy-launcher>.sy-menu,.sy-user>.sy-menu{position:absolute;z-index:20;top:calc(100% + 4px);left:0;box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.sy-launcher>.sy-menu,.sy-user>.sy-menu{position:absolute;z-index:20;top:calc(100% + 4px);left:0;max-width:calc(100vw - 32px);box-shadow:0 12px 32px rgba(0,0,0,.3)}
 .sy-user>.sy-menu{left:auto;right:0}
+.sy-launcher>.sy-menu a>svg,.sy-launcher>.sy-menu a>img{flex:none}
 }
