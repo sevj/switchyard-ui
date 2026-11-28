@@ -5,6 +5,12 @@ All notable changes to **switchyard-ui** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is 0.x, a minor release may break.
 
+## [Unreleased]
+
+### Fixed
+- The suite bar's product launcher and user menu opened only as wide as their button (about 90 px): the
+  menu now takes its 260 px, and the product marks in it no longer shrink to nothing.
+
 ## [0.1.1] - 2026-11-28
 
 ### Fixed
