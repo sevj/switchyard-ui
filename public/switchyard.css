@@ -1,5 +1,5 @@
 /* switchyard-ui: tokens, themes and the shared building blocks. Classes are prefixed sy-. */
-@layer switchyard, product;
+@layer switchyard;
 
 @font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter.woff2) format('woff2')}
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/jetbrains-mono.woff2) format('woff2')}
@@ -342,4 +342,12 @@ a.sy-tr:hover>*{background:var(--sy-row-hover);color:var(--sy-text-strong)}
 .sy-menu a,.sy-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;color:var(--sy-text-soft);font:12px var(--sy-mono);background:none;border:0;cursor:pointer;text-align:left}
 .sy-menu a:hover,.sy-menu button:hover,.sy-menu [aria-current]{background:var(--sy-sel);color:var(--sy-text-strong)}
 .sy-menu .sep{height:1px;background:var(--sy-line);margin:6px 0}
+/* Used by switchyard-kit's shell. */
+.sy-nav .count.ok,.sy-nav .count.running,.sy-nav .count.waiting,.sy-nav .count.warning,.sy-nav .count.bad,.sy-nav .count.neutral,.sy-nav .count.info,.sy-nav .count.off{color:var(--tone)}
+summary.sy-launch,summary.sy-bar-user{list-style:none;cursor:pointer}
+summary.sy-launch::-webkit-details-marker,summary.sy-bar-user::-webkit-details-marker{display:none}
+.sy-launcher,.sy-user{position:relative}
+.sy-launcher[open]>summary.sy-launch,.sy-user[open]>summary.sy-bar-user{background:var(--sy-hover)}
+.sy-launcher>.sy-menu,.sy-user>.sy-menu{position:absolute;z-index:20;top:calc(100% + 4px);left:0;box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.sy-user>.sy-menu{left:auto;right:0}
 }
