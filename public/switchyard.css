@@ -115,6 +115,8 @@ button{font:inherit}
 .sy-btn.pri:hover{background:var(--sy-accent-hover);color:var(--sy-on-accent)}
 .sy-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--sy-line);border:1px solid var(--sy-line);margin-bottom:24px}
 .sy-stat{background:var(--sy-panel);padding:14px 18px}
+.sy-stat .v{font:600 22px var(--sy-mono);margin-top:6px}
+.sy-stat .v small{font-size:13px;color:var(--sy-muted);font-weight:400}
 .sy-stat .v.ok{color:var(--sy-ok)}
 .sy-stat .v.warning{color:var(--sy-warn)}
 .sy-stat .v.bad{color:var(--sy-bad)}
