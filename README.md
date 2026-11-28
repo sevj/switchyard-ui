@@ -51,8 +51,9 @@ acme_assets:
     prefix: /switchyard/acme
 ```
 
-Several products may each add the route: it keeps one name, and any of their prefixes serves every
-package.
+Several products may each add the route. It has one name, so the last one imported is the one that
+serves every package and that `sy_asset()` links to: the host's access rules leave each product's
+`…/assets` path public, since the login page loads them before anyone signs in.
 
 ```twig
 {% include '@SwitchyardUi/_head.html.twig' %}
