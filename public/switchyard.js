@@ -651,6 +651,8 @@ for (const root of document.querySelectorAll('.sy-live[data-refresh]')) {
   async function run() {
     clearTimeout(timer);
     timer = null;
+    // A page removes the indicator once nothing will change anymore (a finished run): refreshing stops.
+    if (!root.isConnected) { gauge(0); return; }
     if (paused || busy || document.hidden) return;
     busy = true;
     let outcome = 'live';
@@ -697,14 +699,31 @@ for (const root of document.querySelectorAll('.sy-live[data-refresh]')) {
   });
   document.addEventListener('sy:refresh-now', () => { if (!paused) run(); });
 
+  // A page that only fills itself in the browser, opened paused, still loads once so it is not empty.
+  const once = async () => {
+    try {
+      await load();
+      last = new Date();
+      root.dispatchEvent(new CustomEvent('sy:refreshed', { bubbles: true }));
+    } catch {}
+    if (paused) show('paused');
+  };
+
   root.hidden = false;
-  if (paused) show('paused');
-  else if (last) { show('live'); schedule(every); }
-  else {
-    show('loading');
-    // Let the page's own scripts listen to "sy:refresh" before the first load.
-    const start = () => setTimeout(run, 0);
+  // Let the page's own scripts listen to "sy:refresh" before the first load.
+  const soon = (callback) => {
+    const start = () => setTimeout(callback, 0);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
     else start();
+  };
+  if (paused) {
+    show('paused');
+    if (!last) soon(once);
+  } else if (last) {
+    show('live');
+    schedule(every);
+  } else {
+    show('loading');
+    soon(run);
   }
 }
