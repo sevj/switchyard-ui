@@ -25,7 +25,7 @@ final class UiExtension extends AbstractExtension
     public const array ICONS = [
         'workflows', 'list', 'play-circle', 'chart', 'cpu', 'pulse', 'users', 'sliders', 'map', 'table', 'swap',
         'branch', 'clock', 'search', 'grid', 'play', 'pause', 'relaunch', 'x', 'check', 'alert', 'copy', 'key',
-        'lock', 'logout', 'chevron', 'external', 'code', 'filter',
+        'lock', 'logout', 'chevron', 'external', 'code', 'filter', 'menu',
     ];
 
     /** Seconds between two refreshes, by live mode. */

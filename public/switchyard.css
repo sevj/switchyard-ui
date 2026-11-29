@@ -138,7 +138,15 @@ button{font:inherit}
 .sy-legend{display:flex;flex-wrap:wrap;gap:16px;font:11px var(--sy-mono);margin-left:auto;align-items:center}
 .sy-legend span{display:flex;align-items:center;gap:6px}
 .sy-empty{padding:28px 20px;color:var(--sy-muted);font-size:13px}
-@media (max-width:720px){.sy-side{max-width:none;flex-basis:100%;border-right:0;border-bottom:1px solid var(--sy-line-soft)}.sy-side-foot{display:none}.sy-main{padding:0 16px 32px}.sy-search{width:100%;margin-left:0}}
+.sy-nav-toggle{display:none}
+.sy-bar .sy-search{height:28px;width:260px}
+@media (max-width:720px){.sy-side{max-width:none;flex-basis:100%;border-right:0;border-bottom:1px solid var(--sy-line-soft)}.sy-side-foot{display:none}.sy-main{padding:0 16px 32px}.sy-top .sy-search{width:100%;margin-left:0;order:3}
+/* Phone: the sidebar is a menu the toggle opens under the bar; the top bar keeps one row. */
+[data-js] .sy-side{display:none}[data-js] .sy-side.open{display:flex}.sy-side.open .sy-side-foot{display:flex}
+.sy-nav-toggle{display:inline-flex;width:32px;padding:0;justify-content:center}.sy-top{gap:10px;min-height:52px;margin-bottom:20px}.sy-top .sy-env{display:none}
+.sy-bar{flex-wrap:nowrap;gap:10px;padding:6px 12px}.sy-bar-brand span,.sy-bar .sy-bar-name,.sy-launch .sy-launch-label{display:none}
+.sy-bar form[role=search]{margin-left:auto!important}.sy-bar .sy-search{width:32px;padding:0 8px;overflow:hidden}.sy-bar .sy-search input,.sy-bar .sy-search kbd{position:absolute;width:1px;height:1px;opacity:0}
+.sy-bar-health{white-space:nowrap}}
 .sy-btn.pri{background:var(--sy-accent);border-color:var(--sy-accent);color:var(--sy-on-accent);font-weight:600}
 .sy-btn.pri:hover{background:var(--sy-accent-hover);color:var(--sy-on-accent)}
 .sy-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--sy-line);border:1px solid var(--sy-line);margin-bottom:24px}

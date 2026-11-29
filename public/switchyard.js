@@ -731,3 +731,22 @@ for (const root of document.querySelectorAll('.sy-live[data-refresh]')) {
     soon(run);
   }
 }
+
+// Menu on a phone: [data-nav-toggle] (aria-controls = the sidebar's id) opens and closes the sidebar under
+// the bar; Escape closes it. Wider screens never see the toggle, and without the script the sidebar stays.
+for (const toggle of document.querySelectorAll('[data-nav-toggle]')) {
+  const side = document.getElementById(toggle.getAttribute('aria-controls') || '');
+  if (!side) continue;
+  const set = (open) => {
+    side.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.addEventListener('click', () => {
+    const open = !side.classList.contains('open');
+    set(open);
+    if (open) side.querySelector('.sy-nav.on, .sy-nav')?.focus();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && side.classList.contains('open')) { set(false); toggle.focus(); }
+  });
+}

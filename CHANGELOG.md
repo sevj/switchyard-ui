@@ -21,6 +21,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   read-only fields.
 - Flat style: dialogs, tooltips and menus lose their drop shadow.
 - On a phone, a health check row puts its detail under its name.
+- On a phone (720 px and less), the sidebar becomes a menu that `[data-nav-toggle]` opens (`menu` icon), the
+  top bar keeps one row (suite search as an icon, avatar without the name, `.sy-launch-label`,
+  `.sy-bar-name` and the brand's `span` hidden) and the environment pill (`.sy-env`) leaves the page header.
+  The page sets `data-js` on `<html>` first, so a page without the script keeps its sidebar.
 - The live indicator tells the time of the last refresh in the server's zone, like the rest of the page
   (`data-refresh-zone`), instead of the browser's.
 
