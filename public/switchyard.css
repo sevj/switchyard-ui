@@ -456,7 +456,7 @@ summary.sy-launch::-webkit-details-marker,summary.sy-bar-user::-webkit-details-m
 /* A block inside a panel, at the panel's padding (key/value lists, code, text). */
 .sy-pad{padding:16px 20px}
 /* Panel header: a quiet line next to the title, a link to the rest on the right. */
-.sy-ph .sub{font:12px var(--sy-mono);color:var(--sy-muted)}
+.sy-ph .sub{margin-left:auto;font:12px var(--sy-mono);color:var(--sy-muted)}
 .sy-ph .more{font:12px var(--sy-mono);white-space:nowrap}
 /* Text in a tone. */
 .sy-text-ok{color:var(--sy-ok)}.sy-text-warn{color:var(--sy-warn)}.sy-text-bad{color:var(--sy-bad)}.sy-text-muted{color:var(--sy-muted)}
