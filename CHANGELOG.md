@@ -7,6 +7,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Changed
+- Readable light theme (UI audit of 2026-11-29): `--sy-faint` and `--sy-muted` pass WCAG AA on every
+  background, links and accent text use the darker `--sy-link` (the palette's soft accent in light),
+  fields have a visible edge (`--sy-field-bg`, `--sy-field-line`), the current sidebar item stands out,
+  and the soft contrast mode keeps labels at AA. In dark, a failing row is tinted enough to be seen.
+- One tone vocabulary: `critical` is `bad` (badges, rows, check rows), `.sy-tr.warning` is `.sy-tr.warn`,
+  every dot follows its tone (`--sy-warn` for warning, dim when it has none), info and off badges are
+  written in `--sy-muted`, and `.sy-notice.ok` exists.
+- What the catalog asked and the stylesheet had lost: figures in tabular numbers, buttons that never wrap,
+  form actions that do, notices aligned on their first line, a 130 px key/value label (`--kv-label` to
+  change it), segments that wrap, disabled and `aria-disabled` buttons that stay readable, disabled and
+  read-only fields.
+- Flat style: dialogs, tooltips and menus lose their drop shadow.
+- On a phone, a health check row puts its detail under its name.
+- The live indicator tells the time of the last refresh in the server's zone, like the rest of the page
+  (`data-refresh-zone`), instead of the browser's.
+
 ### Added
 - `sy_live(mode, options)`: one live indicator for every product, first in the page header's actions.
   Modes `standard` (5 s, a bar that fills up to the next refresh) and `follow` (1 s, a pulsing dot); states

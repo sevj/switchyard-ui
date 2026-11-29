@@ -128,10 +128,10 @@ final class BundleTest extends TestCase
         $french = $twig->createTemplate("{{ sy_live('follow', {now: true, key: 'runs', text: {live: 'Suivi'}}) }}")->render();
         $stack->pop();
 
-        self::assertStringContainsString('data-refresh="standard" data-refresh-every="5" data-state="live"', $english);
+        self::assertStringContainsString('data-refresh="standard" data-refresh-every="5" data-refresh-zone="'.date_default_timezone_get().'" data-state="live"', $english);
         self::assertStringContainsString('<b data-refresh-label>Live</b>', $english);
         self::assertStringContainsString('aria-label="Pause live updates"', $english);
-        self::assertStringContainsString('data-refresh="follow" data-refresh-every="1" data-state="loading"', $french);
+        self::assertStringContainsString('data-refresh="follow" data-refresh-every="1" data-refresh-zone="'.date_default_timezone_get().'" data-state="loading"', $french);
         self::assertStringContainsString('data-refresh-key="runs"', $french);
         self::assertStringContainsString(' data-refresh-now>', $french);
         self::assertStringContainsString('<b data-refresh-label>Chargement…</b>', $french);

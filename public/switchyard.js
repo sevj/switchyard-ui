@@ -562,7 +562,7 @@ if (suiteTrigger && typeof HTMLDialogElement === 'function') {
 // follows that promise (preventDefault() alone: nothing to load this time). Otherwise every [data-refresh-region] of the page is replaced by the same region of
 // data-refresh-url (the page itself by default), matched by its value or its position. After a refresh,
 // "sy:refreshed" is dispatched; dispatch "sy:refresh-now" on the document to refresh at once (after an
-// action). No refresh while the tab is hidden or the previous one is running; failures are retried after
+// action). Times are told in data-refresh-zone, the server's zone (the browser's when absent). No refresh while the tab is hidden or the previous one is running; failures are retried after
 // 5, 10, 20 then 30 s. The pause is kept for the tab (sessionStorage) under data-refresh-key or the path.
 const session = {
   get(key) { try { return sessionStorage.getItem(key); } catch { return null; } },
@@ -582,7 +582,11 @@ for (const root of document.querySelectorAll('.sy-live[data-refresh]')) {
   const toggle = root.querySelector('[data-refresh-toggle]');
   const status = root.querySelector('[data-refresh-status]');
   const lang = document.documentElement.lang || undefined;
-  const clock = (date) => date.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  // The page's times are the server's: the last refresh is told in the same zone, not the browser's.
+  const zone = root.dataset.refreshZone || undefined;
+  const clock = (date) => {
+    try { return date.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: zone }); } catch { return date.toLocaleTimeString(lang, { hour12: false }); }
+  };
   const kept = session.get(key);
   let paused = kept === 'paused' || (kept === null && root.hasAttribute('data-refresh-paused'));
   let state = root.dataset.state;

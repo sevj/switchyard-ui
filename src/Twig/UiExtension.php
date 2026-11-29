@@ -124,6 +124,7 @@ final class UiExtension extends AbstractExtension
             'key' => \is_string($key) ? $key : null,
             'paused' => (bool) ($options['paused'] ?? false),
             'now' => (bool) ($options['now'] ?? false),
+            'zone' => date_default_timezone_get(),
         ]);
     }
 
