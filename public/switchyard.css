@@ -312,7 +312,7 @@ a.sy-tr:hover>*{background:var(--sy-row-hover);color:var(--sy-text-strong)}
 .sy-live b{font-weight:500;color:var(--sy-text-soft)}
 .sy-live.error b{color:var(--sy-bad)}
 .sy-live.offline b{color:var(--sy-warn)}
-.sy-live[data-refresh]{gap:0}
+.sy-live[data-refresh]{gap:0;align-self:center}
 .sy-live[hidden]{display:none}
 .sy-live-chip{position:relative;display:inline-flex;align-items:center;gap:8px;height:28px;box-sizing:border-box;padding:0 10px;background:var(--sy-sunken);border:1px solid var(--sy-line-strong);border-right:0;white-space:nowrap;overflow:hidden}
 .sy-live-chip .sy-dot{background:var(--sy-off)}
