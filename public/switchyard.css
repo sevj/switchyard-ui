@@ -446,4 +446,74 @@ summary.sy-launch::-webkit-details-marker,summary.sy-bar-user::-webkit-details-m
 .sy-launcher>.sy-menu a>svg,.sy-launcher>.sy-menu a>img{flex:none}
 .sy-confirm{padding:0;margin:auto;color:var(--sy-text)}
 .sy-confirm::backdrop{background:var(--sy-scrim)}
+/* Primitives the apps kept writing inline (UI audit of 2026-11-29). */
+/* A main column and a narrower side one, stacked under 1100 px; .even splits in halves. */
+.sy-split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:24px;align-items:start;margin-bottom:24px}
+.sy-split.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sy-split>*{min-width:0;display:flex;flex-direction:column;gap:24px}
+.sy-split>*>.sy-panel,.sy-split>.sy-panel{margin-bottom:0}
+@media (max-width:1100px){.sy-split,.sy-split.even{grid-template-columns:minmax(0,1fr)}}
+/* A block inside a panel, at the panel's padding (key/value lists, code, text). */
+.sy-pad{padding:16px 20px}
+/* Panel header: a quiet line next to the title, a link to the rest on the right. */
+.sy-ph .sub{font:12px var(--sy-mono);color:var(--sy-muted)}
+.sy-ph .more{font:12px var(--sy-mono);white-space:nowrap}
+/* Text in a tone. */
+.sy-text-ok{color:var(--sy-ok)}.sy-text-warn{color:var(--sy-warn)}.sy-text-bad{color:var(--sy-bad)}.sy-text-muted{color:var(--sy-muted)}
+/* Table cells: .wrap lets a cell wrap, .clamp (on the text inside) keeps 2 lines (put the whole text in title),
+   a row of one .span cell runs across the table (an empty state, "load more"). */
+.sy-tr>.wrap{white-space:normal;overflow-wrap:anywhere}
+.sy-tr .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;overflow-wrap:anywhere}
+.sy-tr>.span{grid-column:1/-1;justify-content:center;color:var(--sy-muted)}
+/* A form that is only a button (a POST action next to links). */
+.sy-inline-form{display:inline-flex;margin:0}
+/* Tabs that are links (one page per tab), with a count. */
+.sy-tabs [role=tab],.sy-tabs a{display:inline-flex;align-items:center;gap:6px}
+.sy-tabs a{height:44px;padding:0 12px;color:var(--sy-muted);font:500 12px var(--sy-mono);text-decoration:none}
+.sy-tabs a:hover,.sy-tabs [role=tab]:hover{color:var(--sy-text)}
+.sy-tabs a[aria-current]{color:var(--sy-text-strong);box-shadow:inset 0 -2px 0 var(--sy-accent)}
+.sy-tabs .n{font:500 10px var(--sy-mono);padding:1px 5px;background:var(--sy-tint-neutral);color:var(--sy-muted)}
+.sy-tabs .n.bad{background:var(--sy-tint-bad);color:var(--sy-bad)}
+/* A product: its mark and its name on one line (sy_product()); --mark sets the mark's size. */
+.sy-product{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sy-product-mark{display:inline-flex;flex:none;width:var(--mark,16px);height:var(--mark,16px);overflow:hidden;vertical-align:-3px}
+.sy-product-mark>*{width:100%;height:100%;display:block}
+/* Bars: one span per value, --v its value, --max the largest of the set (on the container); a tone class
+   (ok, bad, warning…) colours a bar, the accent otherwise. A .stack bar holds <i> parts of --p percent. */
+.sy-bars{display:flex;align-items:flex-end;gap:2px;height:var(--h,64px)}
+.sy-bars>span{flex:1;min-width:2px;height:max(1px,calc(var(--v) / var(--max) * 100%));background:var(--tone,var(--sy-accent))}
+.sy-bars>.stack{display:flex;flex-direction:column-reverse;background:none}
+.sy-bars>.stack>i{display:block;height:calc(var(--p) * 1%);background:var(--tone,var(--sy-accent))}
+.sy-bars-axis{display:flex;justify-content:space-between;margin-top:6px;font:10px var(--sy-mono);color:var(--sy-faint)}
+/* The last outcomes of something, oldest first: one <i> per run, toned. */
+.sy-strip{display:inline-flex;align-items:flex-end;gap:2px}
+.sy-strip>i{width:5px;height:14px;background:var(--tone,var(--sy-off-line))}
+/* What happened, in order: one <li> per step with a dot, a title and its detail, and a time on the right. */
+.sy-trail{list-style:none;margin:0;padding:6px 0}
+.sy-trail>li{position:relative;display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:start;padding:8px 20px}
+.sy-trail>li>.sy-dot{margin-top:5px}
+.sy-trail>li:not(:last-child)::after{content:"";position:absolute;left:23px;top:21px;bottom:-9px;width:1px;background:var(--sy-line-strong)}
+.sy-trail b{display:block;font-weight:500;font-size:13px;color:var(--sy-text)}
+.sy-trail small{display:block;margin-top:2px;font:12px var(--sy-mono);color:var(--sy-muted);overflow-wrap:anywhere}
+.sy-trail time,.sy-trail .at{font:12px var(--sy-mono);color:var(--sy-faint);white-space:nowrap}
+/* An HTTP method; .solid on a tint. */
+.sy-method{font:600 11px var(--sy-mono);letter-spacing:.02em;color:var(--sy-muted)}
+.sy-method.get{color:var(--sy-blue)}.sy-method.post{color:var(--sy-ok)}.sy-method.put,.sy-method.patch{color:var(--sy-warn)}.sy-method.delete{color:var(--sy-bad)}
+.sy-method.solid{padding:2px 6px;background:var(--sy-tint-neutral)}
+/* A row that opens its item: data-href on a .sy-tr (switchyard.js follows it unless a link, button or field
+   inside was the target); an <a class="sy-tr"> does it alone. */
+.sy-tr.link{cursor:pointer}
+.sy-tr.link:hover>*{background:var(--sy-row-hover)}
+.sy-tr.link:focus-visible>*{background:var(--sy-row-sel)}
+/* A choice among a few: radios or checkboxes as labelled boxes; square inputs anywhere with .sy-radio and
+   .sy-checkbox. */
+.sy-choices{display:flex;flex-wrap:wrap;gap:6px}
+.sy-choices>label{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:1px solid var(--sy-line-strong);background:var(--sy-raise);color:var(--sy-text-soft);font:12px var(--sy-mono);cursor:pointer}
+.sy-choices>label:has(input:checked){border-color:var(--sy-accent);background:var(--sy-tint-accent);color:var(--sy-text-strong)}
+.sy-choices>label:has(input:focus-visible){outline:2px solid var(--sy-accent);outline-offset:1px}
+.sy-choices input,input.sy-radio,input.sy-checkbox{appearance:none;flex:none;width:14px;height:14px;margin:0;display:inline-grid;place-content:center;border:1px solid var(--sy-field-line);background:var(--sy-field-bg);cursor:pointer}
+.sy-choices input:checked,input.sy-radio:checked,input.sy-checkbox:checked{border-color:var(--sy-accent);background:var(--sy-accent)}
+.sy-choices input[type=radio]:checked::before,input.sy-radio:checked::before{content:"";width:6px;height:6px;background:var(--sy-on-accent)}
+.sy-choices input[type=checkbox]:checked::before,input.sy-checkbox:checked::before{content:"";width:9px;height:9px;background:var(--sy-on-accent);clip-path:polygon(14% 44%,0 60%,40% 100%,100% 22%,86% 8%,40% 70%)}
+.sy-choices input:disabled,input.sy-radio:disabled,input.sy-checkbox:disabled{opacity:.5;cursor:not-allowed}
 }

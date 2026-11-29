@@ -86,8 +86,32 @@ behaviours with its own prefix. Clicks are delegated, so HTML a page inserts lat
 | `data-theme-choice` | the auto, light and dark buttons; the choice is kept in `localStorage` under `switchyard.theme` |
 | `data-palette-choice` | the palette buttons (`amber`, `cobalt`, `raspberry`, `teal`, `iris`, `slate`, in a `.sy-swatches` group); the choice is kept under `switchyard.palette` |
 | `data-contrast-choice` | the contrast buttons (`low`, `normal`, `high`); the choice is kept under `switchyard.contrast` |
+| `.sy-tr[data-href]` | a row that opens its item on a click (Ctrl, ⌘ or middle click: a new tab), unless a link, button or field inside it was clicked |
 | `data-nav-toggle` | the menu button of a phone: opens and closes the sidebar its `aria-controls` names (hidden above 720 px); without the script the sidebar stays shown |
 | `data-refresh`, `data-refresh-region` | the live indicator drawn by `sy_live()` and the parts of the page it refreshes (see *Live pages*) |
+
+## Building blocks
+
+What the products kept writing inline or in their own stylesheet (UI audit of 2026-11-29), drawn in the
+catalog. Use them instead of a `style="…"`.
+
+| Class | For | Markup |
+| --- | --- | --- |
+| `.sy-split` (`.even`) | a main column and a narrower side one (halves with `.even`), stacked under 1100 px | `<div class="sy-split"><div>…panels…</div><div>…</div></div>` |
+| `.sy-pad` | a block inside a panel at the panel's padding | `<dl class="sy-kv sy-pad">` |
+| `.sy-ph .sub`, `.sy-ph .more` | a quiet line next to a panel title, a link to the rest | `<div class="sy-ph"><h2>Runs</h2><span class="sub">24 h</span><a class="more" href="…">all →</a></div>` |
+| `--kv-label` | the label width of a `.sy-kv` (130 px) | `<dl class="sy-kv" style="--kv-label: 180px">` |
+| `.sy-text-ok`, `-warn`, `-bad`, `-muted` | text in a tone | `<span class="sy-text-bad">3 failed</span>` |
+| `.sy-tr > .wrap`, `.sy-tr .clamp`, `.sy-tr > .span` | a cell that wraps, a text kept to 2 lines (give the whole text a `title`), a cell across the table | `<span role="cell" class="wrap">`, `<span class="clamp" title="…">…</span>`, `<div class="sy-tr"><span class="span">Nothing yet.</span></div>` |
+| `.sy-inline-form` | a form that is only a button | `<form class="sy-inline-form" method="post">` |
+| `.sy-tabs a[aria-current]`, `.sy-tabs .n` | tabs that are links, with a count (`.n.bad` for failures) | `<nav class="sy-tabs"><a href="…" aria-current="page">Alerts <span class="n">3</span></a></nav>` |
+| `.sy-product`, `.sy-product-mark` | a product's mark and name (drawn by switchyard-kit's `sy_product()`); `--mark` sets the size | — |
+| `.sy-bars`, `.sy-bars-axis` | bars of a series: `--max` on the container, `--v` and a tone class per bar; `.stack` bars hold `<i>` parts of `--p` % | `<div class="sy-bars" style="--max: 40"><span class="ok" style="--v: 12" title="12 at 14:00"></span>…</div>` |
+| `.sy-strip` | the last outcomes, oldest first | `<span class="sy-strip"><i class="ok"></i><i class="bad"></i></span>` |
+| `.sy-trail` | what happened, in order | `<ol class="sy-trail"><li><span class="sy-dot ok"></span><div><b>Sent</b><small>200 in 84 ms</small></div><time>14:02</time></li></ol>` |
+| `.sy-method` (`.get` … `.delete`, `.solid`) | an HTTP method | `<span class="sy-method get">GET</span>` |
+| `.sy-tr.link[data-href]` | a row that opens its item; keep a real link in its first cell for the keyboard | `<div class="sy-tr link" role="row" data-href="/jobs/42">` |
+| `.sy-choices`, `input.sy-radio`, `input.sy-checkbox` | a choice among a few as labelled boxes; square inputs anywhere | `<div class="sy-choices"><label><input type="radio" name="o" checked> skip</label>…</div>` |
 
 ## Live pages
 

@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Added (building blocks, UI audit of 2026-11-29)
+- Layout and text: `.sy-split` (main + side, `.even`), `.sy-pad`, `.sy-ph .sub` and `.sy-ph .more`, `.sy-text-ok/-warn/-bad/-muted`.
+- Tables: `.sy-tr > .wrap`, `.sy-tr .clamp` (2 lines), `.sy-tr > .span` (across the table), and rows that open
+  their item (`.sy-tr.link[data-href]`, followed by switchyard.js).
+- `.sy-inline-form`, link tabs with a count (`.sy-tabs a[aria-current]`, `.sy-tabs .n`), the product mark
+  (`.sy-product`, `.sy-product-mark`, `--mark`) so that switchyard-kit's `sy_product()` needs no inline style.
+- Series and steps: `.sy-bars` (and `.stack`, `.sy-bars-axis`), `.sy-strip`, `.sy-trail`, `.sy-method`.
+- Choices: `.sy-choices` (labelled radios and checkboxes), square `input.sy-radio` and `input.sy-checkbox`.
+
 ### Changed
 - Readable light theme (UI audit of 2026-11-29): `--sy-faint` and `--sy-muted` pass WCAG AA on every
   background, links and accent text use the darker `--sy-link` (the palette's soft accent in light),

@@ -750,3 +750,25 @@ for (const toggle of document.querySelectorAll('[data-nav-toggle]')) {
     if (event.key === 'Escape' && side.classList.contains('open')) { set(false); toggle.focus(); }
   });
 }
+
+// Rows that open their item: a .sy-tr with data-href goes there on a click (Ctrl, ⌘ or a middle click: a new
+// tab) or on Enter, unless the click was on a link, a button or a field inside the row. Delegated, so rows a
+// live refresh inserts work too.
+const rowTarget = (event) => {
+  const row = event.target.closest?.('.sy-tr[data-href]');
+  if (!row || event.target.closest('a, button, input, select, textarea, label, summary, form')) return null;
+  return row;
+};
+document.addEventListener('click', (event) => {
+  const row = rowTarget(event);
+  if (!row || (window.getSelection?.()?.toString() ?? '') !== '') return;
+  if (event.ctrlKey || event.metaKey) window.open(row.dataset.href, '_blank', 'noopener');
+  else location.assign(row.dataset.href);
+});
+document.addEventListener('auxclick', (event) => {
+  const row = event.button === 1 ? rowTarget(event) : null;
+  if (row) window.open(row.dataset.href, '_blank', 'noopener');
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && event.target instanceof Element && event.target.matches('.sy-tr[data-href]')) location.assign(event.target.dataset.href);
+});
