@@ -554,3 +554,157 @@ if (suiteTrigger && typeof HTMLDialogElement === 'function') {
     });
   }
 }
+
+// Live refresh (catalogue "Live"): sy_live() draws a .sy-live[data-refresh] indicator in the page header.
+// data-refresh is the mode ("standard" every 5 s with a bar that fills up to the next refresh, "follow" every
+// second with a pulsing dot); data-refresh-every overrides the seconds. Each refresh dispatches a cancelable
+// "sy:refresh" event: a page that renders its own data calls event.detail.wait(promise) and the indicator
+// follows that promise (preventDefault() alone: nothing to load this time). Otherwise every [data-refresh-region] of the page is replaced by the same region of
+// data-refresh-url (the page itself by default), matched by its value or its position. After a refresh,
+// "sy:refreshed" is dispatched; dispatch "sy:refresh-now" on the document to refresh at once (after an
+// action). No refresh while the tab is hidden or the previous one is running; failures are retried after
+// 5, 10, 20 then 30 s. The pause is kept for the tab (sessionStorage) under data-refresh-key or the path.
+const session = {
+  get(key) { try { return sessionStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { sessionStorage.setItem(key, value); } catch {} },
+};
+
+for (const root of document.querySelectorAll('.sy-live[data-refresh]')) {
+  let text = {};
+  try { text = JSON.parse(root.dataset.refreshText || '{}'); } catch {}
+  const follow = root.dataset.refresh === 'follow';
+  const every = Math.max(1, Number(root.dataset.refreshEvery) || (follow ? 1 : 5)) * 1000;
+  const key = `switchyard.live.${root.dataset.refreshKey || location.pathname}`;
+  const chip = root.querySelector('.sy-live-chip');
+  const label = root.querySelector('[data-refresh-label]');
+  const time = root.querySelector('[data-refresh-time]');
+  const bar = root.querySelector('.sy-live-bar');
+  const toggle = root.querySelector('[data-refresh-toggle]');
+  const status = root.querySelector('[data-refresh-status]');
+  const lang = document.documentElement.lang || undefined;
+  const clock = (date) => date.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  const kept = session.get(key);
+  let paused = kept === 'paused' || (kept === null && root.hasAttribute('data-refresh-paused'));
+  let state = root.dataset.state;
+  let last = root.hasAttribute('data-refresh-now') ? null : new Date();
+  let timer = null;
+  let ticker = null;
+  let busy = false;
+  let failures = 0;
+  let retryAt = 0;
+
+  const gauge = (ms) => {
+    if (!bar) return;
+    bar.style.transition = 'none';
+    bar.style.width = '0';
+    if (ms <= 0) return;
+    void bar.offsetWidth;
+    bar.style.transition = `width ${ms}ms linear`;
+    bar.style.width = '100%';
+  };
+
+  const show = (next) => {
+    const changed = next !== state;
+    state = next;
+    root.dataset.state = next;
+    if (label) label.textContent = text[next] ?? next;
+    let detail = last ? clock(last) : '';
+    if (next === 'error') detail = (text.retry_in ?? '%seconds%').replace('%seconds%', String(Math.max(1, Math.ceil((retryAt - Date.now()) / 1000))));
+    else if (next === 'offline') detail = last ? (text.last ?? '%time%').replace('%time%', clock(last)) : '';
+    if (time) time.textContent = detail ? ` ${detail}` : '';
+    if (chip) chip.title = last ? (text.updated ?? '%time%').replace('%time%', clock(last)) : '';
+    const action = next === 'paused' ? text.resume : (next === 'error' || next === 'offline') ? text.retry : text.pause;
+    if (toggle && action) { toggle.setAttribute('aria-label', action); toggle.title = action; }
+    if (changed && status && next !== 'loading') status.textContent = text[next] ?? '';
+    if (next === 'error' && !ticker) ticker = setInterval(() => show('error'), 1000);
+    if (next !== 'error' && ticker) { clearInterval(ticker); ticker = null; }
+  };
+
+  const schedule = (ms) => {
+    clearTimeout(timer);
+    timer = setTimeout(run, ms);
+    gauge(state === 'live' || state === 'error' ? ms : 0);
+  };
+
+  const regions = async () => {
+    const url = new URL(root.dataset.refreshUrl || location.href, location.href);
+    const response = await fetch(url, { headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin', cache: 'no-store' });
+    // A redirect elsewhere (the login page once the session has expired) is a failure, not a page to show.
+    if (!response.ok || (response.redirected && new URL(response.url).pathname !== url.pathname)) throw new Error(`refresh ${response.status}`);
+    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const named = (list) => new Map([...list].map((region, index) => [region.dataset.refreshRegion || String(index), region]));
+    const fresh = named(page.querySelectorAll('[data-refresh-region]'));
+    for (const [name, region] of named(document.querySelectorAll('[data-refresh-region]'))) {
+      const replacement = fresh.get(name);
+      if (replacement) region.replaceChildren(...replacement.childNodes);
+    }
+  };
+
+  const load = () => {
+    const waits = [];
+    const event = new CustomEvent('sy:refresh', { bubbles: true, cancelable: true, detail: { wait: (promise) => { waits.push(promise); } } });
+    root.dispatchEvent(event);
+    if (waits.length) return Promise.all(waits);
+    return event.defaultPrevented ? Promise.resolve() : regions();
+  };
+
+  async function run() {
+    clearTimeout(timer);
+    timer = null;
+    if (paused || busy || document.hidden) return;
+    busy = true;
+    let outcome = 'live';
+    try {
+      await load();
+    } catch (error) {
+      outcome = navigator.onLine === false || error instanceof TypeError ? 'offline' : 'error';
+    }
+    busy = false;
+    if (paused) return;
+    if (outcome === 'live') {
+      failures = 0;
+      last = new Date();
+      show('live');
+      root.dispatchEvent(new CustomEvent('sy:refreshed', { bubbles: true }));
+      schedule(every);
+    } else {
+      failures += 1;
+      const wait = Math.min(30000, 5000 * 2 ** (failures - 1));
+      retryAt = Date.now() + wait;
+      show(outcome);
+      schedule(wait);
+    }
+  }
+
+  toggle?.addEventListener('click', () => {
+    if (state === 'live' || state === 'loading') {
+      paused = true;
+      clearTimeout(timer);
+      session.set(key, 'paused');
+      show('paused');
+      gauge(0);
+    } else {
+      paused = false;
+      failures = 0;
+      session.set(key, 'live');
+      if (state === 'paused') show(last ? 'live' : 'loading');
+      run();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { clearTimeout(timer); gauge(0); } else if (!paused) run();
+  });
+  document.addEventListener('sy:refresh-now', () => { if (!paused) run(); });
+
+  root.hidden = false;
+  if (paused) show('paused');
+  else if (last) { show('live'); schedule(every); }
+  else {
+    show('loading');
+    // Let the page's own scripts listen to "sy:refresh" before the first load.
+    const start = () => setTimeout(run, 0);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+    else start();
+  }
+}

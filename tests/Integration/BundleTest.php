@@ -15,6 +15,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
@@ -108,6 +109,37 @@ final class BundleTest extends TestCase
         self::assertMatchesRegularExpression('#<svg class="sy-icon sm" aria-hidden="true"><use href="/ops/assets/ui/icons\.svg\?v=[0-9a-f]{10}\#relaunch"></use></svg>#', $html);
         self::assertStringContainsString("12\u{202F}480 1.25%", $html);
         self::assertStringContainsString('/ops/assets/demo/demo.css?v=', $html);
+    }
+
+    #[Test]
+    public function theLiveIndicatorSpeaksThePageLanguageAndTakesItsMode(): void
+    {
+        $container = $this->kernel()->getContainer()->get('test.service_container');
+        self::assertInstanceOf(ContainerInterface::class, $container);
+        $twig = $container->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $stack = $container->get('request_stack');
+        self::assertInstanceOf(RequestStack::class, $stack);
+
+        $english = $twig->createTemplate('{{ sy_live() }}')->render();
+        $request = Request::create('/ops/runs');
+        $request->setLocale('fr');
+        $stack->push($request);
+        $french = $twig->createTemplate("{{ sy_live('follow', {now: true, key: 'runs', text: {live: 'Suivi'}}) }}")->render();
+        $stack->pop();
+
+        self::assertStringContainsString('data-refresh="standard" data-refresh-every="5" data-state="live"', $english);
+        self::assertStringContainsString('<b data-refresh-label>Live</b>', $english);
+        self::assertStringContainsString('aria-label="Pause live updates"', $english);
+        self::assertStringContainsString('data-refresh="follow" data-refresh-every="1" data-state="loading"', $french);
+        self::assertStringContainsString('data-refresh-key="runs"', $french);
+        self::assertStringContainsString(' data-refresh-now>', $french);
+        self::assertStringContainsString('<b data-refresh-label>Chargement…</b>', $french);
+        self::assertStringContainsString('&quot;live&quot;:&quot;Suivi&quot;', $french);
+        self::assertStringContainsString('#pause"></use>', $french);
+
+        $this->expectException(\Twig\Error\RuntimeError::class);
+        $twig->createTemplate("{{ sy_live('fast') }}")->render();
     }
 
     #[Test]

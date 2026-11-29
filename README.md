@@ -15,13 +15,13 @@ Requires PHP 8.4 and Symfony 7.4 or 8.x. MIT licence.
 | Piece | Name |
 | --- | --- |
 | Stylesheet | `public/switchyard.css`: tokens (`--sy-*`), dark, light and automatic themes, every class prefixed `sy-`, inside `@layer switchyard`; a product appends its own rules to the same layer, so selector specificity decides as in one stylesheet |
-| Script | `public/switchyard.js`: page filter (`/`), tabs, copy, confirmations, theme choice, suite search dialog (Ctrl K) |
+| Script | `public/switchyard.js`: page filter (`/`), tabs, copy, confirmations, theme choice, suite search dialog (Ctrl K), live refresh |
 | Fonts | Inter and JetBrains Mono, shipped with their OFL licences |
 | Icons | `public/icons.svg`, drawn with `sy_icon(name, size)` |
 | Head | `@SwitchyardUi/_head.html.twig`: theme bootstrap, stylesheet and script |
 | Asset route | `switchyard_ui_asset`, at `{prefix}/assets/{package}/{file}`, versioned by content hash: import the route type `switchyard_ui` under the product's prefix, or call `Switchyard\Ui\Asset\AssetRoutes::add($routes, $prefix)` from a route loader |
 | Twig filters | `sy_number`, `sy_percent`, `sy_compact`, `sy_signed`, `sy_change`, `sy_truncate` |
-| Twig functions | `sy_asset(package, file)`, `sy_icon(name, size)`, `sy_token(action, subject)`, `sy_sparkline`, `sy_json`, `sy_ago` |
+| Twig functions | `sy_asset(package, file)`, `sy_icon(name, size)`, `sy_token(action, subject)`, `sy_sparkline`, `sy_json`, `sy_ago`, `sy_live(mode, options)` |
 | PHP formatting | `Switchyard\Ui\Twig\Format`: the filters' number, percent and duration formatting, for text a product builds in PHP (a summary card) |
 | Signed forms | `Switchyard\Ui\Form\FormGuard`: HMAC of action and subject with `kernel.secret`, plus `Sec-Fetch-Site` and `Origin` checks |
 | Language | back office pages get `en` or `fr`: a `Switchyard\Ui\Locale\LocalePreferenceInterface` service (the user's choice) first, then the configured one, then the browser's |
@@ -86,6 +86,42 @@ behaviours with its own prefix. Clicks are delegated, so HTML a page inserts lat
 | `data-theme-choice` | the auto, light and dark buttons; the choice is kept in `localStorage` under `switchyard.theme` |
 | `data-palette-choice` | the palette buttons (`amber`, `cobalt`, `raspberry`, `teal`, `iris`, `slate`, in a `.sy-swatches` group); the choice is kept under `switchyard.palette` |
 | `data-contrast-choice` | the contrast buttons (`low`, `normal`, `high`); the choice is kept under `switchyard.contrast` |
+| `data-refresh`, `data-refresh-region` | the live indicator drawn by `sy_live()` and the parts of the page it refreshes (see *Live pages*) |
+
+## Live pages
+
+A page that refreshes itself shows `{{ sy_live() }}` as the first item of its header's `.sy-actions`, before
+the other buttons, the primary one last. There are two modes, the same in every product:
+
+| Mode | Every | For |
+| --- | --- | --- |
+| `standard` (default) | 5 s, with a bar that fills up to the next refresh | lists and dashboards |
+| `follow` | 1 s, with a pulsing dot | a page that follows something running (active runs, a run in progress) |
+
+The indicator shows loading, live, paused, failed (retried after 5, 10, 20 then 30 s) and lost connection,
+with the time of the last refresh; its button pauses, resumes or retries now. Nothing is fetched while the
+tab is hidden or while the previous refresh runs. The labels are in English or French, by the page's locale.
+
+```twig
+{{ sy_live() }}                                   {# standard: replaces each [data-refresh-region] from the page itself #}
+{{ sy_live('follow', {now: true, key: 'runs'}) }} {# loads at once, the pause kept under "runs" #}
+```
+
+Options: `url` (what to fetch, the page by default), `key` (where the pause is kept for the tab, the path by
+default), `paused` (start paused), `now` (load at once, for a page that only fills itself in the browser),
+`every` (seconds, for an exception) and `text` (labels to replace). Without JavaScript the indicator is
+hidden and the page static.
+
+By default each refresh fetches the page and replaces every `[data-refresh-region]` by the same region of
+the answer, matched by its value or its position. A page that renders its own data listens instead:
+
+```js
+document.addEventListener('sy:refresh', (event) => event.detail.wait(loadAndRender()));
+```
+
+The indicator follows the promise: resolved is live, rejected is failed, a network error is a lost
+connection. `sy:refreshed` follows each successful refresh; dispatch `sy:refresh-now` on the document to
+refresh at once, after an action.
 
 ## Palettes
 

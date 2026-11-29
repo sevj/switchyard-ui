@@ -1,0 +1,6 @@
+{# The live indicator, drawn by sy_live(): hidden until switchyard.js runs it, so a page without the script stays static. #}
+<span class="sy-live" hidden data-refresh="{{ mode }}" data-refresh-every="{{ every }}" data-state="{{ now ? 'loading' : 'live' }}" data-refresh-text="{{ text|json_encode }}"{% if url %} data-refresh-url="{{ url }}"{% endif %}{% if key %} data-refresh-key="{{ key }}"{% endif %}{% if paused %} data-refresh-paused{% endif %}{% if now %} data-refresh-now{% endif %}>
+<span class="sy-live-chip"><span class="sy-spinner" aria-hidden="true"></span><span class="sy-dot" aria-hidden="true"></span><b data-refresh-label>{{ now ? text.loading : text.live }}</b><span data-refresh-time></span><span class="sy-live-bar" aria-hidden="true"></span></span>
+<button type="button" class="sy-live-btn" data-refresh-toggle aria-label="{{ text.pause }}" title="{{ text.pause }}">{{ sy_icon('pause', 'sm') }}{{ sy_icon('play', 'sm') }}{{ sy_icon('relaunch', 'sm') }}</button>
+<span class="sy-sr" role="status" data-refresh-status></span>
+</span>

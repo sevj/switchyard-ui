@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Added
+- `sy_live(mode, options)`: one live indicator for every product, first in the page header's actions.
+  Modes `standard` (5 s, a bar that fills up to the next refresh) and `follow` (1 s, a pulsing dot); states
+  loading, live, paused, failed (retried after 5, 10, 20 then 30 s) and lost connection, with the time of the
+  last refresh; a button that pauses, resumes or retries. Labels in English and French.
+- `switchyard.js` runs it: no refresh while the tab is hidden or the previous one runs, the pause kept for the
+  tab, `[data-refresh-region]` replaced from the page by default, or the page's own loading through the
+  `sy:refresh` event (`event.detail.wait(promise)`); `sy:refreshed` and `sy:refresh-now` around it.
+
 ## [1.3.0] - 2026-11-28
 
 ### Added
