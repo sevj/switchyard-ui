@@ -772,3 +772,24 @@ document.addEventListener('auxclick', (event) => {
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && event.target instanceof Element && event.target.matches('.sy-tr[data-href]')) location.assign(event.target.dataset.href);
 });
+
+// Fields that depend on a choice: an element with data-show-for (the id of a select or of a radio group's
+// name) and data-show-value is shown only while that choice holds the value; its fields are disabled while
+// hidden, so a hidden block is never sent. Without the script, every block shows.
+const dependents = [...document.querySelectorAll('[data-show-for]')];
+const syncDependents = () => {
+  for (const block of dependents) {
+    const by = block.dataset.showFor;
+    const select = document.getElementById(by);
+    const value = select instanceof HTMLSelectElement ? select.value : document.querySelector(`input[name="${CSS.escape(by)}"]:checked`)?.value;
+    const shown = (block.dataset.showValue ?? '').split('|').includes(value ?? '');
+    block.hidden = !shown;
+    for (const field of block.querySelectorAll('input, select, textarea')) field.disabled = !shown;
+  }
+};
+if (dependents.length) {
+  document.addEventListener('change', (event) => {
+    if (event.target instanceof Element && event.target.matches('select, input[type=radio]')) syncDependents();
+  });
+  syncDependents();
+}

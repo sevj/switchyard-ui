@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - `.sy-inline-form`, link tabs with a count (`.sy-tabs a[aria-current]`, `.sy-tabs .n`), the product mark
   (`.sy-product`, `.sy-product-mark`, `--mark`) so that switchyard-kit's `sy_product()` needs no inline style.
 - Series and steps: `.sy-bars` (and `.stack`, `.sy-bars-axis`), `.sy-strip`, `.sy-trail`, `.sy-method`.
+- Fields that depend on a choice: `data-show-for` + `data-show-value` show a block only for the chosen value(s).
 - Choices: `.sy-choices` (labelled radios and checkboxes), square `input.sy-radio` and `input.sy-checkbox`.
 
 ### Changed

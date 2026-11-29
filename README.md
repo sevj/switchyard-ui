@@ -87,6 +87,7 @@ behaviours with its own prefix. Clicks are delegated, so HTML a page inserts lat
 | `data-palette-choice` | the palette buttons (`amber`, `cobalt`, `raspberry`, `teal`, `iris`, `slate`, in a `.sy-swatches` group); the choice is kept under `switchyard.palette` |
 | `data-contrast-choice` | the contrast buttons (`low`, `normal`, `high`); the choice is kept under `switchyard.contrast` |
 | `.sy-tr[data-href]` | a row that opens its item on a click (Ctrl, ⌘ or middle click: a new tab), unless a link, button or field inside it was clicked |
+| `data-show-for`, `data-show-value` | a block shown only while a select (its id) or a radio group (its name) holds one of the values (`a|b`); its fields are disabled while hidden |
 | `data-nav-toggle` | the menu button of a phone: opens and closes the sidebar its `aria-controls` names (hidden above 720 px); without the script the sidebar stays shown |
 | `data-refresh`, `data-refresh-region` | the live indicator drawn by `sy_live()` and the parts of the page it refreshes (see *Live pages*) |
 
