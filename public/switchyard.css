@@ -509,11 +509,11 @@ summary.sy-launch::-webkit-details-marker,summary.sy-bar-user::-webkit-details-m
    .sy-checkbox. */
 .sy-choices{display:flex;flex-wrap:wrap;gap:6px}
 .sy-choices>label{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:1px solid var(--sy-line-strong);background:var(--sy-raise);color:var(--sy-text-soft);font:12px var(--sy-mono);cursor:pointer}
-.sy-choices>label:has(input:checked){border-color:var(--sy-accent);background:var(--sy-tint-accent);color:var(--sy-text-strong)}
+.sy-choices>label:has(input:is([type=radio],[type=checkbox]):checked){border-color:var(--sy-accent);background:var(--sy-tint-accent);color:var(--sy-text-strong)}
 .sy-choices>label:has(input:focus-visible){outline:2px solid var(--sy-accent);outline-offset:1px}
-.sy-choices input,input.sy-radio,input.sy-checkbox{appearance:none;flex:none;width:14px;height:14px;margin:0;display:inline-grid;place-content:center;border:1px solid var(--sy-field-line);background:var(--sy-field-bg);cursor:pointer}
-.sy-choices input:checked,input.sy-radio:checked,input.sy-checkbox:checked{border-color:var(--sy-accent);background:var(--sy-accent)}
+.sy-choices input:is([type=radio],[type=checkbox]),input.sy-radio,input.sy-checkbox{appearance:none;flex:none;width:14px;height:14px;margin:0;display:inline-grid;place-content:center;border:1px solid var(--sy-field-line);background:var(--sy-field-bg);cursor:pointer}
+.sy-choices input:is([type=radio],[type=checkbox]):checked,input.sy-radio:checked,input.sy-checkbox:checked{border-color:var(--sy-accent);background:var(--sy-accent)}
 .sy-choices input[type=radio]:checked::before,input.sy-radio:checked::before{content:"";width:6px;height:6px;background:var(--sy-on-accent)}
 .sy-choices input[type=checkbox]:checked::before,input.sy-checkbox:checked::before{content:"";width:9px;height:9px;background:var(--sy-on-accent);clip-path:polygon(14% 44%,0 60%,40% 100%,100% 22%,86% 8%,40% 70%)}
-.sy-choices input:disabled,input.sy-radio:disabled,input.sy-checkbox:disabled{opacity:.5;cursor:not-allowed}
+.sy-choices input:is([type=radio],[type=checkbox]):disabled,input.sy-radio:disabled,input.sy-checkbox:disabled{opacity:.5;cursor:not-allowed}
 }
