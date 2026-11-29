@@ -282,6 +282,7 @@ pre.sy-code.md b{color:var(--sy-text);font-weight:600}
 .sy-bar-track{height:6px;background:var(--sy-line-soft);flex:1;display:block;min-width:60px}
 .sy-bar-track span{display:block;height:6px;background:var(--sy-accent)}
 .sy-bar-track.full span{background:repeating-linear-gradient(135deg,var(--sy-accent) 0 5px,var(--sy-bg) 5px 9px)}
+.sy-bar-track.warning span{background:var(--sy-warn)}.sy-bar-track.bad span{background:var(--sy-bad)}
 .sy-bar-track.ok span{background:var(--sy-ok)}
 .sy-progress{display:flex;height:6px;background:var(--sy-line-soft)}
 .sy-progress .ok{background:var(--sy-ok)}
