@@ -744,7 +744,7 @@ for (const toggle of document.querySelectorAll('[data-nav-toggle]')) {
   toggle.addEventListener('click', () => {
     const open = !side.classList.contains('open');
     set(open);
-    if (open) side.querySelector('.sy-nav.on, .sy-nav')?.focus();
+    if (open) (side.querySelector('.sy-nav.on') ?? side.querySelector('.sy-nav'))?.focus();
   });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && side.classList.contains('open')) { set(false); toggle.focus(); }
