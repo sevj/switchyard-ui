@@ -528,6 +528,9 @@ summary.sy-launch::-webkit-details-marker,summary.sy-bar-user::-webkit-details-m
 .sy-stat{display:flex;flex-direction:column}
 .sy-stat .sy-th+.v{margin-top:auto;padding-top:6px}
 .sy-stat .v a{color:inherit}
+/* A figure that is a link (to the list behind it) keeps its colours. */
+a.sy-stat,a.sy-kpi{color:inherit;text-decoration:none}
+a.sy-stat:hover,a.sy-kpi:hover{background:var(--sy-hover)}
 /* A feed whose rows have no time: dot and text. */
 .sy-feed-row.untimed{grid-template-columns:10px minmax(0,1fr)}
 /* A panel that is also a column keeps its parts together (the column's gap is for panels side by side). */
