@@ -110,6 +110,10 @@ catalog. Use them instead of a `style="…"`.
 | `.sy-bars`, `.sy-bars-axis` | bars of a series: `--max` on the container, `--v` and a tone class per bar; `.stack` bars hold `<i>` parts of `--p` % | `<div class="sy-bars" style="--max: 40"><span class="ok" style="--v: 12" title="12 at 14:00"></span>…</div>` |
 | `.sy-strip` | the last outcomes, oldest first | `<span class="sy-strip"><i class="ok"></i><i class="bad"></i></span>` |
 | `.sy-trail` | what happened, in order | `<ol class="sy-trail"><li><span class="sy-dot ok"></span><div><b>Sent</b><small>200 in 84 ms</small></div><time>14:02</time></li></ol>` |
+| `.sy-grid` | cards (panels) in as many columns as fit, their foot at the bottom | `<div class="sy-grid"><section class="sy-panel">…</section>…</div>` |
+| `.sy-stats.flush` (`--n`) | figures inside a panel, one column per figure | `<div class="sy-stats flush" style="--n: 3">` |
+| `.sy-feed-row.untimed` | a feed row without its time | — |
+| `.sy-clamp` | a text kept to 2 lines anywhere | `<span class="sy-clamp" title="…">…</span>` |
 | `.sy-method` (`.get` … `.delete`, `.solid`) | an HTTP method | `<span class="sy-method get">GET</span>` |
 | `.sy-tr.link[data-href]` | a row that opens its item; keep a real link in its first cell for the keyboard | `<div class="sy-tr link" role="row" data-href="/jobs/42">` |
 | `.sy-choices`, `input.sy-radio`, `input.sy-checkbox` | a choice among a few as labelled boxes; square inputs anywhere | `<div class="sy-choices"><label><input type="radio" name="o" checked> skip</label>…</div>` |

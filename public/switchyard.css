@@ -516,4 +516,21 @@ summary.sy-launch::-webkit-details-marker,summary.sy-bar-user::-webkit-details-m
 .sy-choices input[type=radio]:checked::before,input.sy-radio:checked::before{content:"";width:6px;height:6px;background:var(--sy-on-accent)}
 .sy-choices input[type=checkbox]:checked::before,input.sy-checkbox:checked::before{content:"";width:9px;height:9px;background:var(--sy-on-accent);clip-path:polygon(14% 44%,0 60%,40% 100%,100% 22%,86% 8%,40% 70%)}
 .sy-choices input:is([type=radio],[type=checkbox]):disabled,input.sy-radio:disabled,input.sy-checkbox:disabled{opacity:.5;cursor:not-allowed}
+/* A grid of cards (panels): as many columns as fit, 320 px at least; a card's foot sits at its bottom. */
+.sy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:24px;margin-bottom:24px}
+.sy-grid>.sy-panel{margin:0;display:flex;flex-direction:column}
+.sy-grid>.sy-panel>.sy-feed,.sy-grid>.sy-panel>.sy-empty{flex:1}
+.sy-grid>.sy-panel>.sy-foot:last-child{margin-top:auto}
+/* Figures flush inside a panel, one column per figure (--n); a figure's value stays on the baseline of its row
+   when a label wraps. */
+.sy-stats.flush{margin:0;border:0;border-bottom:1px solid var(--sy-line);grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
+.sy-stat{display:flex;flex-direction:column}
+.sy-stat .sy-th+.v{margin-top:auto;padding-top:6px}
+.sy-stat .v a{color:inherit}
+/* A feed whose rows have no time: dot and text. */
+.sy-feed-row.untimed{grid-template-columns:10px minmax(0,1fr)}
+/* A panel that is also a column keeps its parts together (the column's gap is for panels side by side). */
+.sy-panel.sy-col{gap:0}
+/* Text kept to 2 lines anywhere (give the whole text a title). */
+.sy-clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 }

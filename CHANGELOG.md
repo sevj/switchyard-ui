@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   (`.sy-product`, `.sy-product-mark`, `--mark`) so that switchyard-kit's `sy_product()` needs no inline style.
 - Series and steps: `.sy-bars` (and `.stack`, `.sy-bars-axis`), `.sy-strip`, `.sy-trail`, `.sy-method`.
 - Fields that depend on a choice: `data-show-for` + `data-show-value` show a block only for the chosen value(s).
+- Cards and figures: `.sy-grid`, `.sy-stats.flush` (`--n`), `.sy-feed-row.untimed`, `.sy-clamp`; a figure's value stays aligned when its label wraps, and a `.sy-panel.sy-col` no longer spaces its own parts.
 - Choices: `.sy-choices` (labelled radios and checkboxes), square `input.sy-radio` and `input.sy-checkbox`.
 
 ### Changed
