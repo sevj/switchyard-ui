@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>switchyard-ui components</title>
+<!-- The developer gallery: every building block of switchyard-ui, drawn with this checkout's own public/ files.
+     Serve the repository root over HTTP (a browser does not load the icon sprite from file://):
+     `node docs/serve.mjs`, then open http://localhost:9485/docs/components.html.
+     Each block's markup is read from its demo when the page loads, so what you copy is what you see. -->
+<script>document.documentElement.setAttribute('data-js','');try{var s=localStorage,d=document.documentElement.dataset,t=s.getItem('switchyard.theme'),p=s.getItem('switchyard.palette'),c=s.getItem('switchyard.contrast');if(t==='light'||t==='dark')d.theme=t;if(['cobalt','raspberry','teal','iris','slate'].indexOf(p)>=0)d.palette=p;if(c==='low'||c==='high')d.contrast=c}catch(e){}</script>
+<link rel="preload" href="../public/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../public/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../public/switchyard.css">
+<script type="module" src="../public/switchyard.js"></script>
+<style>
+/* The gallery's own frame, outside @layer switchyard: nothing here is part of the package. */
+.g-side-foot{gap:10px}
+@media (min-width:721px){.g-side{position:sticky;top:0;height:100vh;overflow-y:auto}}
+.g-file{display:none;margin-bottom:24px}
+.g-sec{scroll-margin-top:16px}
+.g-sec>h2{margin:44px 0 6px;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.g-sec>p{margin:0 0 18px;font-size:13px;color:var(--sy-muted);max-width:820px;line-height:1.6}
+.g-blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:20px;align-items:start}
+.g-blk{min-width:0;border:1px solid var(--sy-line);background:var(--sy-side)}
+.g-blk.wide{grid-column:1/-1}
+.g-blk>header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px;padding:10px 14px;border-bottom:1px solid var(--sy-line);font-size:13px}
+.g-blk>header b{font-weight:600}
+.g-blk>header code{font:11px var(--sy-mono);color:var(--sy-muted)}
+.g-demo{padding:20px;display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-width:0}
+.g-demo.row{flex-direction:row;flex-wrap:wrap;align-items:center}
+.g-demo.sunk{background:var(--sy-bg)}
+.g-demo.flat{padding:0}
+.g-demo>.sy-panel,.g-demo>.sy-stats,.g-demo>.sy-kpis,.g-demo>.sy-split,.g-demo>.sy-grid,.g-demo>.sy-notice,.g-demo>.sy-filters,.g-demo>.sy-error,.g-demo>.sy-collapse,.g-demo>.sy-cols,.g-demo>form{align-self:stretch;margin-bottom:0}
+.g-demo>.g-wide{align-self:stretch}
+.g-demo.flat+.g-note{padding-top:12px}
+.g-note{margin:0;padding:0 14px 12px;font-size:12px;color:var(--sy-muted);line-height:1.6}
+.g-note code,.g-sec>p code{font:11.5px var(--sy-mono);color:var(--sy-text-soft)}
+.g-code{margin:0 14px 14px}
+.g-code pre.sy-code{max-height:380px;overflow:auto;font-size:11.5px;line-height:1.6;padding:14px 16px}
+.g-code summary .sy-btn{margin-left:auto}
+.g-code summary .meta{margin-left:0}
+.g-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:100%}
+.g-sw{display:flex;align-items:center;gap:8px;font:11px var(--sy-mono);color:var(--sy-muted);min-width:0}
+.g-sw i{width:28px;height:28px;flex:none;border:1px solid var(--sy-line)}
+.g-sw code{overflow:hidden;text-overflow:ellipsis}
+.g-group{font:500 10px var(--sy-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--sy-faint);width:100%}
+.g-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:1px;background:var(--sy-line);border:1px solid var(--sy-line);width:100%}
+.g-icons button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 6px 12px;background:var(--sy-panel);border:0;color:var(--sy-text-soft);font:11px var(--sy-mono);cursor:pointer}
+.g-icons button:hover{background:var(--sy-hover);color:var(--sy-text-strong)}
+.g-types{display:grid;grid-template-columns:auto auto;gap:10px 18px;align-items:center;font-size:13px}
+.g-frame{align-self:stretch;border:1px solid var(--sy-line)}
+.g-frame .sy-app{min-height:0}
+.g-frame .sy-main{padding-bottom:8px}
+.g-narrow{width:320px;max-width:100%}
+.g-toast{position:fixed;right:20px;bottom:20px;z-index:50;max-width:min(420px,calc(100vw - 40px));margin:0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.g-chart-tip{left:52%;top:40px}
+</style>
+</head>
+<body>
+<div class="sy-app">
+  <nav class="sy-side g-side" id="g-side" aria-label="Components">
+    <a class="sy-brand" href="#top"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"/><path d="M1 12h14" style="stroke:var(--sy-edge)"/></svg><span>switchyard-ui</span></a>
+    <div class="sy-side-label">Components</div>
+    <a class="sy-nav" href="#foundations"><i data-icon="grid"></i>Foundations</a>
+    <a class="sy-nav" href="#statuses"><i data-icon="pulse"></i>Statuses</a>
+    <a class="sy-nav" href="#shell"><i data-icon="map"></i>Shell</a>
+    <a class="sy-nav" href="#page"><i data-icon="table"></i>Page and layout</a>
+    <a class="sy-nav" href="#buttons"><i data-icon="sliders"></i>Buttons and controls</a>
+    <a class="sy-nav" href="#tabs"><i data-icon="list"></i>Tabs</a>
+    <a class="sy-nav" href="#confirm"><i data-icon="alert"></i>Confirmations</a>
+    <a class="sy-nav" href="#figures"><i data-icon="chart"></i>Figures and series</a>
+    <a class="sy-nav" href="#lists"><i data-icon="table"></i>Tables</a>
+    <a class="sy-nav" href="#forms"><i data-icon="key"></i>Forms</a>
+    <a class="sy-nav" href="#code"><i data-icon="code"></i>Code and errors</a>
+    <a class="sy-nav" href="#health"><i data-icon="check"></i>Health</a>
+    <a class="sy-nav" href="#live"><i data-icon="play-circle"></i>Live</a>
+    <a class="sy-nav" href="#access"><i data-icon="lock"></i>Access</a>
+    <a class="sy-nav" href="#helpers"><i data-icon="cpu"></i>Twig helpers</a>
+    <div class="sy-side-foot g-side-foot">
+      <div class="sy-theme" role="group" aria-label="Theme"><button type="button" data-theme-choice="auto">auto</button><button type="button" data-theme-choice="light">light</button><button type="button" data-theme-choice="dark">dark</button></div>
+      <div class="sy-swatches" role="group" aria-label="Palette">
+        <button type="button" data-palette-choice="amber"><span class="swatch amber"></span>amber</button>
+        <button type="button" data-palette-choice="cobalt"><span class="swatch cobalt"></span>cobalt</button>
+        <button type="button" data-palette-choice="raspberry"><span class="swatch raspberry"></span>raspberry</button>
+        <button type="button" data-palette-choice="teal"><span class="swatch teal"></span>teal</button>
+        <button type="button" data-palette-choice="iris"><span class="swatch iris"></span>iris</button>
+        <button type="button" data-palette-choice="slate"><span class="swatch slate"></span>slate</button>
+      </div>
+      <div class="sy-theme" role="group" aria-label="Contrast"><button type="button" data-contrast-choice="low">low</button><button type="button" data-contrast-choice="normal">normal</button><button type="button" data-contrast-choice="high">high</button></div>
+      <div>public/ of this checkout</div>
+    </div>
+  </nav>
+
+  <main class="sy-main" id="top">
+    <div class="sy-top">
+      <button class="sy-btn sy-nav-toggle" type="button" data-nav-toggle aria-controls="g-side" aria-expanded="false" aria-label="Menu"><i data-icon="menu"></i></button>
+      <div class="sy-crumbs"><a href="#top">switchyard-ui</a> <span class="slash">/</span> <span class="here">components</span></div>
+      <label class="sy-search"><i data-icon="filter" data-size="sm"></i><span class="sy-sr">Filter the components</span><input data-search placeholder="Filter: badge, table, data-confirm…" autocomplete="off"><span class="sy-kbd">/</span></label>
+    </div>
+
+    <div class="sy-head">
+      <div><h1>Components</h1><div class="sub">every sy-* class, token, icon and script behaviour, drawn with the real switchyard.css and switchyard.js</div></div>
+      <div class="sy-actions"><a class="sy-btn" href="../README.md"><i data-icon="external" data-size="sm"></i>README</a></div>
+    </div>
+
+    <div class="sy-notice warning g-file" id="g-file"><span class="sy-dot warning"></span><div><b>Opened from the disk: icons and fonts do not load.</b> Serve the repository root, <span class="sy-m">node docs/serve.mjs</span>, then open <span class="sy-m">http://localhost:9485/docs/components.html</span>.</div></div>
+
+    <div class="sy-notice"><i data-icon="code"></i><div><b>How to read this page.</b> Each block is the component itself. <i>Markup</i> under it shows its HTML as a template writes it, icons as <span class="sy-m">sy_icon()</span>; copy it from there. The side menu sets the theme, palette and contrast for the whole page, like the user's own choice in a product. Type <span class="sy-m">/</span> to filter.</div></div>
+
+    <!-- ================= FOUNDATIONS ================= -->
+    <section class="g-sec" id="foundations">
+      <h2>Foundations</h2>
+      <p>Tokens are custom properties on <code>:root</code>. A product reads them, never a hex value: they change with the theme, the palette and the contrast. Status colours never follow the palette.</p>
+      <div class="g-blocks">
+        <article class="g-blk wide" data-g-nocode data-search-text="tokens colours colors surfaces text lines accent status --sy-bg --sy-panel --sy-accent --sy-ok --sy-bad">
+          <header><b>Tokens</b><code>--sy-*</code></header>
+          <div class="g-demo">
+            <div class="g-group">Surfaces</div>
+            <div class="g-swatches">
+              <div class="g-sw"><i style="background:var(--sy-bar)"></i><code>--sy-bar</code></div>
+              <div class="g-sw"><i style="background:var(--sy-bg)"></i><code>--sy-bg</code></div>
+              <div class="g-sw"><i style="background:var(--sy-side)"></i><code>--sy-side</code></div>
+              <div class="g-sw"><i style="background:var(--sy-sunken)"></i><code>--sy-sunken</code></div>
+              <div class="g-sw"><i style="background:var(--sy-panel)"></i><code>--sy-panel</code></div>
+              <div class="g-sw"><i style="background:var(--sy-block)"></i><code>--sy-block</code></div>
+              <div class="g-sw"><i style="background:var(--sy-raise)"></i><code>--sy-raise</code></div>
+              <div class="g-sw"><i style="background:var(--sy-hover)"></i><code>--sy-hover</code></div>
+              <div class="g-sw"><i style="background:var(--sy-sel)"></i><code>--sy-sel</code></div>
+            </div>
+            <div class="g-group">Lines</div>
+            <div class="g-swatches">
+              <div class="g-sw"><i style="background:var(--sy-line-soft)"></i><code>--sy-line-soft</code></div>
+              <div class="g-sw"><i style="background:var(--sy-line)"></i><code>--sy-line</code></div>
+              <div class="g-sw"><i style="background:var(--sy-line-strong)"></i><code>--sy-line-strong</code></div>
+              <div class="g-sw"><i style="background:var(--sy-edge)"></i><code>--sy-edge</code></div>
+            </div>
+            <div class="g-group">Text</div>
+            <div class="g-swatches">
+              <div class="g-sw"><i style="background:var(--sy-text-strong)"></i><code>--sy-text-strong</code></div>
+              <div class="g-sw"><i style="background:var(--sy-text)"></i><code>--sy-text</code></div>
+              <div class="g-sw"><i style="background:var(--sy-text-soft)"></i><code>--sy-text-soft</code></div>
+              <div class="g-sw"><i style="background:var(--sy-muted)"></i><code>--sy-muted</code></div>
+              <div class="g-sw"><i style="background:var(--sy-faint)"></i><code>--sy-faint</code></div>
+            </div>
+            <div class="g-group">Accent: the product (follows the palette)</div>
+            <div class="g-swatches">
+              <div class="g-sw"><i style="background:var(--sy-accent)"></i><code>--sy-accent</code></div>
+              <div class="g-sw"><i style="background:var(--sy-accent-hover)"></i><code>--sy-accent-hover</code></div>
+              <div class="g-sw"><i style="background:var(--sy-accent-soft)"></i><code>--sy-accent-soft</code></div>
+              <div class="g-sw"><i style="background:var(--sy-tint-accent)"></i><code>--sy-tint-accent</code></div>
+              <div class="g-sw"><i style="background:var(--sy-on-accent)"></i><code>--sy-on-accent</code></div>
+            </div>
+            <div class="g-group">Statuses (never follow the palette)</div>
+            <div class="g-swatches">
+              <div class="g-sw"><i style="background:var(--sy-ok)"></i><code>--sy-ok</code></div>
+              <div class="g-sw"><i style="background:var(--sy-warn)"></i><code>--sy-warn</code></div>
+              <div class="g-sw"><i style="background:var(--sy-bad)"></i><code>--sy-bad</code></div>
+              <div class="g-sw"><i style="background:var(--sy-amber)"></i><code>--sy-amber</code></div>
+              <div class="g-sw"><i style="background:var(--sy-violet)"></i><code>--sy-violet</code></div>
+              <div class="g-sw"><i style="background:var(--sy-neutral)"></i><code>--sy-neutral</code></div>
+              <div class="g-sw"><i style="background:var(--sy-tint-ok)"></i><code>--sy-tint-ok</code></div>
+              <div class="g-sw"><i style="background:var(--sy-tint-warn)"></i><code>--sy-tint-warn</code></div>
+              <div class="g-sw"><i style="background:var(--sy-tint-bad)"></i><code>--sy-tint-bad</code></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="g-blk" data-search-text="typography fonts inter jetbrains mono sy-m sy-mu sy-th sy-clamp sy-sr">
+          <header><b>Typography</b><code>.sy-m · .sy-mu · .sy-th · .sy-clamp · .sy-sr</code></header>
+          <div class="g-demo">
+            <span style="font-size:26px;font-weight:600;letter-spacing:-.02em">Active runs</span>
+            <span style="font-size:13px">The run was relaunched from the write_shopify step.</span>
+            <span class="sy-m" style="font-size:12px">01JDQ7K2M4 · 3 min 12 s</span>
+            <span class="sy-mu">Secondary text</span>
+            <span class="sy-th">Last run</span>
+            <span class="sy-clamp" style="max-width: 280px" title="RuntimeException · the mailbox refused the login after 3 attempts; polling stops until the next tick.">RuntimeException · the mailbox refused the login after 3 attempts; polling stops until the next tick.</span>
+            <button class="sy-btn icon" type="button"><i data-icon="x"></i><span class="sy-sr">Close</span></button>
+          </div>
+          <p class="g-note">Inter for text (<code>--sy-sans</code>), JetBrains Mono for data, codes and labels (<code>--sy-mono</code>, <code>.sy-m</code>). <code>.sy-th</code> is the small uppercase label, <code>.sy-clamp</code> keeps a text to 2 lines (the whole text in <code>title</code>), <code>.sy-sr</code> text for screen readers only.</p>
+        </article>
+
+        <article class="g-blk wide" data-g-nocode data-search-text="icons sy_icon sprite icons.svg">
+          <header><b>Icons</b><code>sy_icon(name, size) · .sy-icon · .sm</code></header>
+          <div class="g-demo">
+            <div class="g-icons">
+              <button type="button" data-copy="{{ sy_icon('workflows') }}" title="Copy sy_icon('workflows')"><i data-icon="workflows"></i>workflows</button>
+              <button type="button" data-copy="{{ sy_icon('list') }}" title="Copy sy_icon('list')"><i data-icon="list"></i>list</button>
+              <button type="button" data-copy="{{ sy_icon('play-circle') }}" title="Copy sy_icon('play-circle')"><i data-icon="play-circle"></i>play-circle</button>
+              <button type="button" data-copy="{{ sy_icon('chart') }}" title="Copy sy_icon('chart')"><i data-icon="chart"></i>chart</button>
+              <button type="button" data-copy="{{ sy_icon('cpu') }}" title="Copy sy_icon('cpu')"><i data-icon="cpu"></i>cpu</button>
+              <button type="button" data-copy="{{ sy_icon('pulse') }}" title="Copy sy_icon('pulse')"><i data-icon="pulse"></i>pulse</button>
+              <button type="button" data-copy="{{ sy_icon('users') }}" title="Copy sy_icon('users')"><i data-icon="users"></i>users</button>
+              <button type="button" data-copy="{{ sy_icon('sliders') }}" title="Copy sy_icon('sliders')"><i data-icon="sliders"></i>sliders</button>
+              <button type="button" data-copy="{{ sy_icon('map') }}" title="Copy sy_icon('map')"><i data-icon="map"></i>map</button>
+              <button type="button" data-copy="{{ sy_icon('table') }}" title="Copy sy_icon('table')"><i data-icon="table"></i>table</button>
+              <button type="button" data-copy="{{ sy_icon('swap') }}" title="Copy sy_icon('swap')"><i data-icon="swap"></i>swap</button>
+              <button type="button" data-copy="{{ sy_icon('branch') }}" title="Copy sy_icon('branch')"><i data-icon="branch"></i>branch</button>
+              <button type="button" data-copy="{{ sy_icon('clock') }}" title="Copy sy_icon('clock')"><i data-icon="clock"></i>clock</button>
+              <button type="button" data-copy="{{ sy_icon('search') }}" title="Copy sy_icon('search')"><i data-icon="search"></i>search</button>
+              <button type="button" data-copy="{{ sy_icon('grid') }}" title="Copy sy_icon('grid')"><i data-icon="grid"></i>grid</button>
+              <button type="button" data-copy="{{ sy_icon('play') }}" title="Copy sy_icon('play')"><i data-icon="play"></i>play</button>
+              <button type="button" data-copy="{{ sy_icon('pause') }}" title="Copy sy_icon('pause')"><i data-icon="pause"></i>pause</button>
+              <button type="button" data-copy="{{ sy_icon('relaunch') }}" title="Copy sy_icon('relaunch')"><i data-icon="relaunch"></i>relaunch</button>
+              <button type="button" data-copy="{{ sy_icon('x') }}" title="Copy sy_icon('x')"><i data-icon="x"></i>x</button>
+              <button type="button" data-copy="{{ sy_icon('check') }}" title="Copy sy_icon('check')"><i data-icon="check"></i>check</button>
+              <button type="button" data-copy="{{ sy_icon('alert') }}" title="Copy sy_icon('alert')"><i data-icon="alert"></i>alert</button>
+              <button type="button" data-copy="{{ sy_icon('copy') }}" title="Copy sy_icon('copy')"><i data-icon="copy"></i>copy</button>
+              <button type="button" data-copy="{{ sy_icon('key') }}" title="Copy sy_icon('key')"><i data-icon="key"></i>key</button>
+              <button type="button" data-copy="{{ sy_icon('lock') }}" title="Copy sy_icon('lock')"><i data-icon="lock"></i>lock</button>
+              <button type="button" data-copy="{{ sy_icon('logout') }}" title="Copy sy_icon('logout')"><i data-icon="logout"></i>logout</button>
+              <button type="button" data-copy="{{ sy_icon('chevron') }}" title="Copy sy_icon('chevron')"><i data-icon="chevron"></i>chevron</button>
+              <button type="button" data-copy="{{ sy_icon('external') }}" title="Copy sy_icon('external')"><i data-icon="external"></i>external</button>
+              <button type="button" data-copy="{{ sy_icon('code') }}" title="Copy sy_icon('code')"><i data-icon="code"></i>code</button>
+              <button type="button" data-copy="{{ sy_icon('filter') }}" title="Copy sy_icon('filter')"><i data-icon="filter"></i>filter</button>
+              <button type="button" data-copy="{{ sy_icon('menu') }}" title="Copy sy_icon('menu')"><i data-icon="menu"></i>menu</button>
+            </div>
+          </div>
+          <p class="g-note">Click an icon to copy its call. A 1.4 px stroke on a 16 px grid, in <code>currentColor</code>; <code>sy_icon('copy', 'sm')</code> draws it at 12 px. An unknown name throws, with the list of known ones.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= STATUSES ================= -->
+    <section class="g-sec" id="statuses">
+      <h2>Statuses</h2>
+      <p>Eight tones for the whole suite: a product maps each of its statuses to a tone and never picks a colour. A tone class sets <code>--tone</code> and <code>--tint</code>, so it works on any of the blocks below.</p>
+      <div class="g-blocks">
+        <article class="g-blk" data-search-text="tones badge dot ok running waiting warning bad critical neutral info off solid striped lg pulse sy-badge sy-dot">
+          <header><b>Badges and dots</b><code>.sy-badge.&lt;tone&gt; · .sy-dot.&lt;tone&gt;</code></header>
+          <div class="g-demo">
+            <div class="g-types">
+              <span><span class="sy-dot ok"></span> <span class="sy-badge ok">COMPLETED</span></span><span class="sy-mu">ok: done, healthy</span>
+              <span><span class="sy-dot running pulse"></span> <span class="sy-badge running">RUNNING</span></span><span class="sy-mu">running: in progress (.pulse)</span>
+              <span><span class="sy-dot waiting"></span> <span class="sy-badge waiting">WAITING</span></span><span class="sy-mu">waiting: a planned wait</span>
+              <span><span class="sy-dot warning"></span> <span class="sy-badge warning">WARNING</span></span><span class="sy-mu">warning: to watch</span>
+              <span><span class="sy-dot bad"></span> <span class="sy-badge bad">FAILED</span></span><span class="sy-mu">bad, critical: failed</span>
+              <span><span class="sy-dot neutral"></span> <span class="sy-badge neutral">PENDING</span></span><span class="sy-mu">neutral: queued, idle</span>
+              <span><span class="sy-dot info"></span> <span class="sy-badge info">INFO</span></span><span class="sy-mu">info: for information</span>
+              <span><span class="sy-dot off"></span> <span class="sy-badge off">CANCELLED</span></span><span class="sy-mu">off: cancelled, disabled</span>
+            </div>
+          </div>
+          <p class="g-note">A status is a badge in capitals; a type (below) is a lowercase pill on a tint, so the two never mix up.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="badge solid striped lg partial count sy-count text tone sy-text-ok sy-text-warn sy-text-bad sy-text-muted">
+          <header><b>Variants, counts and text tones</b><code>.solid · .striped · .lg · .sy-count · .sy-text-*</code></header>
+          <div class="g-demo">
+            <div class="g-demo row flat"><span class="sy-badge bad solid lg">FAILED</span><span class="sy-badge ok solid">COMPLETED</span></div>
+            <div class="g-demo row flat"><span class="sy-badge ok striped">COMPLETED · WARNINGS</span><span class="sy-badge bad striped">PARTIALLY FAILED</span></div>
+            <div class="g-demo row flat"><span class="sy-count running">3 running</span><span class="sy-count warning">1 warning</span><span class="sy-count bad">2 failed</span></div>
+            <div class="g-demo row flat"><span class="sy-text-ok">12 sent</span><span class="sy-text-warn">2 retrying</span><span class="sy-text-bad">3 failed</span><span class="sy-text-muted">none skipped</span></div>
+          </div>
+          <p class="g-note"><code>.solid</code> for the title of a detail page, <code>.striped</code> for "partial", <code>.lg</code> beside a page title.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="tag chip sy-tag sy-chip key system">
+          <header><b>Tags and chips</b><code>.sy-tag · .sy-chip</code></header>
+          <div class="g-demo row">
+            <span class="sy-tag">DEPRECATED</span>
+            <span class="sy-chip">PIM</span><span class="sy-mu">→</span><span class="sy-chip">Shopify</span>
+            <span class="sy-chip"><i data-icon="key" data-size="sm"></i>tb_live_mobile…</span>
+          </div>
+          <p class="g-note">Tag: a short uppercase marker. Chip: a short value (a system, a key, a code), in mono.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="step types sy-step read transform splitter write linker check join loop poll custom step-tone">
+          <header><b>Step types</b><code>.sy-step.&lt;type&gt;</code></header>
+          <div class="g-demo row">
+            <span class="sy-step read"><i></i>read</span>
+            <span class="sy-step splitter"><i></i>splitter</span>
+            <span class="sy-step transform"><i></i>transform</span>
+            <span class="sy-step write"><i></i>write</span>
+            <span class="sy-step linker"><i></i>linker</span>
+            <span class="sy-step join"><i></i>join</span>
+            <span class="sy-step check"><i></i>check</span>
+            <span class="sy-step loop"><i></i>loop</span>
+            <span class="sy-step poll"><i></i>poll</span>
+            <span class="sy-step custom" style="--step-tone: #4FA3D9"><i></i>enrich (custom)</span>
+          </div>
+          <p class="g-note">A type of the host's own keeps the hex colour it declares, through <code>.custom</code> and <code>--step-tone</code>.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="http method sy-method get post put patch delete solid">
+          <header><b>HTTP methods</b><code>.sy-method.&lt;verb&gt; · .solid</code></header>
+          <div class="g-demo row">
+            <span class="sy-method get">GET</span><span class="sy-method post">POST</span><span class="sy-method put">PUT</span><span class="sy-method patch">PATCH</span><span class="sy-method delete">DELETE</span><span class="sy-method">HEAD</span>
+            <span class="sy-method solid get">GET</span><span class="sy-method solid delete">DELETE</span>
+          </div>
+        </article>
+
+        <article class="g-blk" data-search-text="product mark sy-product sy-product-mark sy_product --mark brand">
+          <header><b>Product mark</b><code>.sy-product · .sy-product-mark · --mark</code></header>
+          <div class="g-demo row">
+            <span class="sy-product"><span class="sy-product-mark"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6" height="6" fill="var(--sy-text)"/><rect x="9" y="9" width="6" height="6" fill="var(--sy-accent)"/></svg></span>acme</span>
+            <span class="sy-product" style="--mark: 24px"><span class="sy-product-mark"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6" height="6" fill="var(--sy-text)"/><rect x="9" y="9" width="6" height="6" fill="var(--sy-accent)"/></svg></span>acme</span>
+          </div>
+          <p class="g-note">switchyard-kit's <code>sy_product(id, size)</code> draws this with the product's own mark: use it wherever a product is named (filters, roles, chips), never the bare id.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= SHELL ================= -->
+    <section class="g-sec" id="shell">
+      <h2>Shell</h2>
+      <p>switchyard-kit draws the shell of the back office with these classes; a product rarely writes them itself. The suite bar shows from two products installed. This page's own frame is the same shell.</p>
+      <div class="g-blocks">
+        <article class="g-blk wide" data-search-text="shell suite bar sy-bar sy-bar-brand sy-launch sy-launcher sy-menu sy-bar-search sy-bar-health sy-bar-user sy-user sy-avatar sy-side sy-brand sy-nav sy-count sy-sep sy-side-label sy-side-foot sy-theme sy-main sy-top sy-crumbs sy-search sy-kbd sy-segs sy-env sy-head sy-actions sy-app data-menu data-theme-choice">
+          <header><b>Suite bar, product menu, top bar, page header</b><code>.sy-bar · .sy-app · .sy-side · .sy-top · .sy-head</code></header>
+          <div class="g-demo flat">
+            <div class="g-frame">
+              <header class="sy-bar">
+                <span class="sy-bar-brand"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"/><path d="M1 12h14" style="stroke:var(--sy-edge)"/></svg><span>SWITCHYARD</span></span>
+                <details class="sy-launcher" data-menu>
+                  <summary class="sy-launch"><i data-icon="grid" data-size="sm"></i><span class="sy-launch-label">Products</span></summary>
+                  <div class="sy-menu" role="menu" aria-label="Products">
+                    <div class="lbl">Installed products</div>
+                    <a href="#shell" role="menuitem" aria-current="page"><i data-icon="workflows"></i>fluxx</a>
+                    <a href="#shell" role="menuitem"><i data-icon="map"></i>tollbooth</a>
+                    <div class="sep"></div>
+                    <a href="#shell" role="menuitem"><i data-icon="pulse"></i>Suite health</a>
+                  </div>
+                </details>
+                <a class="sy-bar-search" href="#shell"><i data-icon="search" data-size="sm"></i>Search the suite<kbd>Ctrl K</kbd></a>
+                <a class="sy-bar-health" href="#health"><span class="sy-dot warning"></span>1 warning</a>
+                <details class="sy-user" data-menu>
+                  <summary class="sy-bar-user"><span class="sy-avatar">OP</span><span class="sy-bar-name">ops@example.com</span></summary>
+                  <div class="sy-menu" role="menu" aria-label="Account">
+                    <div class="lbl">ops@example.com · suite admin</div>
+                    <a href="#shell" role="menuitem"><i data-icon="users"></i>My account</a>
+                    <div class="sep"></div>
+                    <div class="sy-theme" style="margin: 4px 10px 8px"><button type="button" data-theme-choice="auto">auto</button><button type="button" data-theme-choice="light">light</button><button type="button" data-theme-choice="dark">dark</button></div>
+                    <a href="#shell" role="menuitem"><i data-icon="logout"></i>Sign out</a>
+                  </div>
+                </details>
+              </header>
+              <div class="sy-app">
+                <nav class="sy-side" aria-label="Fluxx">
+                  <a class="sy-brand" href="#shell"><i data-icon="workflows"></i><span>fluxx</span></a>
+                  <a class="sy-nav on" href="#shell" aria-current="page"><i data-icon="workflows"></i>Workflows<span class="count">14</span></a>
+                  <a class="sy-nav" href="#shell"><i data-icon="list"></i>Runs</a>
+                  <a class="sy-nav" href="#shell"><i data-icon="play-circle"></i>Active runs<span class="count running">3</span></a>
+                  <div class="sy-sep"></div>
+                  <div class="sy-side-label">Admin</div>
+                  <a class="sy-nav" href="#shell"><i data-icon="pulse"></i>Health<span class="count warning">1</span></a>
+                  <a class="sy-nav" href="#shell"><i data-icon="sliders"></i>Settings</a>
+                  <div class="sy-side-foot">
+                    <div class="state"><span class="sy-dot ok"></span>3 workers</div>
+                    <div>fluxx 2.1 · symfony 8.2</div>
+                  </div>
+                </nav>
+                <div class="sy-main">
+                  <div class="sy-top">
+                    <div class="sy-crumbs"><a href="#shell">workflows</a> <span class="slash">/</span> <span class="here">sync_products</span></div>
+                    <label class="sy-search"><i data-icon="filter" data-size="sm"></i><span class="sy-sr">Filter</span><input placeholder="Filter this page" autocomplete="off"><span class="sy-kbd">/</span></label>
+                    <div class="sy-segs" role="group" aria-label="Period"><button class="sy-seg" type="button">1h</button><button class="sy-seg" type="button" aria-pressed="true">24h</button><button class="sy-seg" type="button">7d</button></div>
+                    <span class="sy-env"><span class="sy-dot running"></span>prod</span>
+                  </div>
+                  <div class="sy-head">
+                    <div><h1>Product sync</h1><div class="sub">sync_products · PIM → Shopify · cron */5</div></div>
+                    <div class="sy-actions"><button class="sy-btn" type="button"><i data-icon="relaunch" data-size="sm"></i>Relaunch</button><button class="sy-btn pri" type="button"><i data-icon="play" data-size="sm"></i>Run</button></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="g-note">Open the two menus: <code>details[data-menu]</code> closes when you click elsewhere. In the side menu a count takes a tone (<code>.count.running</code>, <code>.warning</code>…). The page filter field takes <code>data-search</code> (see the field at the top of this page) and leaves Ctrl K to the suite search (<code>data-suite-search</code>, built by switchyard-kit). Under 720 px the side menu folds behind <code>.sy-nav-toggle[data-nav-toggle]</code>: narrow this window to try the one at the top.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= PAGE ================= -->
+    <section class="g-sec" id="page">
+      <h2>Page and layout</h2>
+      <p>Panels hold everything; the layout blocks place them. Use these instead of a <code>style="…"</code> on a wrapper.</p>
+      <div class="g-blocks">
+        <article class="g-blk" data-search-text="panel header sy-panel sy-ph sub more small title">
+          <header><b>Panel</b><code>.sy-panel · .sy-ph · .sub · .more</code></header>
+          <div class="g-demo sunk">
+            <section class="sy-panel">
+              <div class="sy-ph"><h2>Runs <small>last 24 h</small></h2><span class="sub">3 failed</span><a class="more" href="#page">all →</a></div>
+              <div class="sy-pad sy-mu">The panel's content.</div>
+            </section>
+          </div>
+        </article>
+
+        <article class="g-blk" data-search-text="key value list sy-kv sy-pad dl dt dd sep --kv-label">
+          <header><b>Key / value list</b><code>.sy-kv · .sep · --kv-label · .sy-pad</code></header>
+          <div class="g-demo sunk">
+            <section class="sy-panel">
+              <div class="sy-ph"><h2>Overview</h2></div>
+              <dl class="sy-kv sy-pad">
+                <dt>Workflow</dt><dd>sync_products</dd>
+                <dt>Trigger</dt><dd>headway · export_orders_hourly</dd>
+                <span class="sep"></span>
+                <dt>Started</dt><dd>14:02:11</dd>
+                <dt>Ended</dt><dd class="sy-text-muted">still running</dd>
+              </dl>
+            </section>
+          </div>
+          <p class="g-note">The label column is 130 px; <code>style="--kv-label: 180px"</code> widens it.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="notice message flash sy-notice ok warning bad">
+          <header><b>Notices</b><code>.sy-notice.&lt;tone&gt;</code></header>
+          <div class="g-demo sunk">
+            <div class="sy-notice ok"><span class="sy-dot ok"></span><div><b>Run relaunched.</b> The new run 01JDQ9 resumes from write_shopify.</div></div>
+            <div class="sy-notice warning"><span class="sy-dot warning"></span><div><b>No worker reads fluxx_continue.</b> Start <span class="sy-m">messenger:consume fluxx_continue</span>.</div></div>
+            <div class="sy-notice bad"><span class="sy-dot bad"></span><div><b>The run could not be cancelled.</b> It ended in the meantime: reload the page.</div></div>
+            <div class="sy-notice"><i data-icon="alert"></i><div>A plain notice, without a tone.</div></div>
+          </div>
+          <p class="g-note">A sentence in bold says what happens, then what to do.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="empty state sy-empty skeleton loading sy-skeleton">
+          <header><b>Empty and loading</b><code>.sy-empty · .sy-skeleton</code></header>
+          <div class="g-demo sunk">
+            <section class="sy-panel"><div class="sy-empty"><span class="sy-dot ok"></span> No active run. The next ones start at 14:10.</div></section>
+            <section class="sy-panel"><div class="sy-skeleton" role="status" aria-label="Loading the runs"><i style="width: 70%"></i><i style="width: 92%"></i><i style="width: 55%"></i></div></section>
+          </div>
+          <p class="g-note">An empty state says why it is empty and offers the next step. A skeleton stands for content loaded on demand; keep a link to the full page next to it for pages without the script.</p>
+        </article>
+
+        <article class="g-blk wide" data-search-text="split columns layout sy-split even sy-cols sy-col grid cards sy-grid">
+          <header><b>Columns and grids</b><code>.sy-split · .even · .sy-grid · .sy-cols · .sy-col</code></header>
+          <div class="g-demo sunk">
+            <div class="sy-split">
+              <div><section class="sy-panel"><div class="sy-ph"><h2>Main</h2><span class="sub">1.6 fr</span></div><div class="sy-pad sy-mu">The list or the detail.</div></section></div>
+              <div><section class="sy-panel"><div class="sy-ph"><h2>Side</h2><span class="sub">1 fr, 280 px min</span></div><div class="sy-pad sy-mu">Summary, actions.</div></section></div>
+            </div>
+            <div class="sy-grid">
+              <section class="sy-panel"><div class="sy-ph"><h2>Card one</h2></div><div class="sy-empty">As many columns as fit, 320 px at least.</div><div class="sy-foot"><span>foot</span><a href="#page">open →</a></div></section>
+              <section class="sy-panel"><div class="sy-ph"><h2>Card two</h2></div><div class="sy-empty">The foot stays at the bottom.</div><div class="sy-foot"><span>foot</span><a href="#page">open →</a></div></section>
+              <section class="sy-panel"><div class="sy-ph"><h2>Card three</h2></div><div class="sy-empty">Short.</div><div class="sy-foot"><span>foot</span><a href="#page">open →</a></div></section>
+            </div>
+            <div class="sy-cols">
+              <div class="sy-col" style="flex: 2 1 360px"><section class="sy-panel"><div class="sy-pad sy-mu">.sy-col, flex 2</div></section><section class="sy-panel"><div class="sy-pad sy-mu">its panels keep a 24 px gap</div></section></div>
+              <section class="sy-panel sy-col" style="flex: 1 1 240px"><div class="sy-ph"><h2>A panel that is a column</h2></div><div class="sy-pad sy-mu">.sy-panel.sy-col</div></section>
+            </div>
+          </div>
+          <p class="g-note"><code>.sy-split</code> stacks under 1100 px; <code>.even</code> splits in halves. <code>.sy-grid</code> lays out cards. <code>.sy-cols</code> is the older flex row, sized by each column's <code>flex</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= BUTTONS ================= -->
+    <section class="g-sec" id="buttons">
+      <h2>Buttons and controls</h2>
+      <div class="g-blocks">
+        <article class="g-blk wide" data-search-text="buttons sy-btn pri dng solid sm ghost icon disabled">
+          <header><b>Buttons</b><code>.sy-btn · .pri · .dng · .solid · .sm · .ghost · .icon · :disabled</code></header>
+          <div class="g-demo row">
+            <button class="sy-btn pri" type="button"><i data-icon="play" data-size="sm"></i>Run</button>
+            <button class="sy-btn" type="button"><i data-icon="relaunch" data-size="sm"></i>Relaunch</button>
+            <button class="sy-btn dng" type="button"><i data-icon="x" data-size="sm"></i>Cancel the run</button>
+            <button class="sy-btn dng solid" type="button">Delete</button>
+            <button class="sy-btn sm" type="button">Small</button>
+            <button class="sy-btn ghost" type="button">Ghost</button>
+            <button class="sy-btn" type="button" disabled>Unavailable</button>
+            <a class="sy-btn" href="#buttons" aria-disabled="true">Link, disabled</a>
+            <button class="sy-btn icon" type="button" aria-label="Relaunch"><i data-icon="relaunch"></i></button>
+            <button class="sy-btn icon sm" type="button" aria-label="Copy the ID"><i data-icon="copy" data-size="sm"></i></button>
+            <button class="sy-btn icon dng" type="button" aria-label="Cancel the run"><i data-icon="x"></i></button>
+          </div>
+          <p class="g-note">One primary button per screen, last in <code>.sy-actions</code>. Destructive actions are red: outlined to open the confirmation, solid in the confirmation itself. Never "OK": the label says the action.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="segmented control sy-segs sy-seg inset aria-pressed cfg">
+          <header><b>Segmented control</b><code>.sy-segs · .sy-seg · .inset · .cfg</code></header>
+          <div class="g-demo">
+            <div class="sy-segs" role="group" aria-label="Period"><button class="sy-seg" type="button" aria-pressed="false">1h</button><button class="sy-seg" type="button" aria-pressed="true">24h</button><button class="sy-seg" type="button" aria-pressed="false">7d</button></div>
+            <div class="sy-segs inset" role="group" aria-label="Filter"><button class="sy-seg" type="button" aria-pressed="true">all</button><button class="sy-seg" type="button" aria-pressed="false">failed</button><button class="sy-seg cfg" type="button" aria-pressed="false">configured</button></div>
+          </div>
+          <p class="g-note">2 to 5 exclusive choices. The selected one has <code>aria-pressed="true"</code>, <code>aria-selected="true"</code> or <code>.sel</code>. <code>.inset</code> in a panel header; <code>.cfg</code> adds a green dot (something is set).</p>
+        </article>
+
+        <article class="g-blk" data-search-text="filters search sy-filters sy-flt on query select x data-autosubmit">
+          <header><b>Filters</b><code>.sy-filters · .sy-flt · .on · .query · .x</code></header>
+          <div class="g-demo">
+            <form class="sy-filters" method="get" action="#buttons">
+              <label class="sy-flt query"><i data-icon="search" data-size="sm"></i><span class="sy-sr">Search a run</span><input type="search" name="q" placeholder="Run, workflow, error…"></label>
+              <a class="sy-flt on" href="#buttons">workflow <b>sync_products</b> <i data-icon="x" data-size="sm"></i></a>
+              <label class="sy-flt">status <select name="status" data-autosubmit><option value="">any</option><option>failed</option><option>running</option></select></label>
+              <button class="sy-flt" type="button">trigger <i data-icon="chevron" data-size="sm"></i></button>
+            </form>
+          </div>
+          <p class="g-note">An active filter shows its value and a cross that removes it; filters live in the URL. <code>data-autosubmit</code> sends the form when the select changes (try it: the gallery catches the submit).</p>
+        </article>
+
+        <article class="g-blk" data-search-text="menu dropdown sy-menu lbl sep details data-menu">
+          <header><b>Menu</b><code>.sy-menu · .lbl · .sep</code></header>
+          <div class="g-demo sunk">
+            <div class="sy-menu" role="menu" aria-label="Run">
+              <div class="lbl">Run 01JDQ7K2M4</div>
+              <a href="#buttons" role="menuitem" aria-current="true"><i data-icon="list"></i>Report</a>
+              <button type="button" role="menuitem"><i data-icon="relaunch"></i>Relaunch</button>
+              <div class="sep"></div>
+              <a href="#buttons" role="menuitem"><i data-icon="external"></i>Open in a new tab</a>
+            </div>
+          </div>
+          <p class="g-note">Inside a <code>&lt;details data-menu&gt;</code> it opens from its summary and closes on a click elsewhere (see the shell above).</p>
+        </article>
+
+        <article class="g-blk" data-search-text="copy clipboard data-copy data-copy-label data-done">
+          <header><b>Copy</b><code>data-copy · data-copy-label · data-done</code></header>
+          <div class="g-demo row">
+            <button class="sy-btn sm" type="button" data-copy="01JDQ7K2M4"><i data-icon="copy" data-size="sm"></i><span data-copy-label data-done="Copied">Copy the ID</span></button>
+            <button class="sy-btn icon sm" type="button" data-copy="curl -X POST https://example.com/api" aria-label="Copy cURL"><i data-icon="copy" data-size="sm"></i></button>
+          </div>
+          <p class="g-note">The label says <code>data-done</code> for 1.5 s. Pass both texts in the product's language.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="theme palette contrast choice data-theme-choice data-palette-choice data-contrast-choice sy-theme sy-swatches swatch">
+          <header><b>Theme, palette and contrast</b><code>.sy-theme · .sy-swatches · data-*-choice</code></header>
+          <div class="g-demo">
+            <div class="sy-theme" role="group" aria-label="Theme"><button type="button" data-theme-choice="auto">auto</button><button type="button" data-theme-choice="light">light</button><button type="button" data-theme-choice="dark">dark</button></div>
+            <div class="sy-swatches" role="group" aria-label="Palette"><button type="button" data-palette-choice="amber"><span class="swatch amber"></span>amber</button><button type="button" data-palette-choice="cobalt"><span class="swatch cobalt"></span>cobalt</button><button type="button" data-palette-choice="teal"><span class="swatch teal"></span>teal</button></div>
+            <div class="sy-segs" role="group" aria-label="Contrast"><button class="sy-seg" type="button" data-contrast-choice="low">low</button><button class="sy-seg" type="button" data-contrast-choice="normal">normal</button><button class="sy-seg" type="button" data-contrast-choice="high">high</button></div>
+          </div>
+          <p class="g-note">Kept in <code>localStorage</code> (<code>switchyard.theme</code>, <code>.palette</code>, <code>.contrast</code>) for every product, applied before the first paint by <code>_head.html.twig</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= TABS ================= -->
+    <section class="g-sec" id="tabs">
+      <h2>Tabs</h2>
+      <div class="g-blocks">
+        <article class="g-blk" data-search-text="tabs sy-tabs data-tabs role=tab aria-controls ct tabpanel data-tabs-hash">
+          <header><b>Tabs in a panel</b><code>.sy-tabs[data-tabs] · .ct</code></header>
+          <div class="g-demo sunk">
+            <section class="sy-panel">
+              <div class="sy-tabs" role="tablist" data-tabs>
+                <button type="button" role="tab" aria-selected="true" aria-controls="g-tab-steps" data-hash="steps">Steps</button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="g-tab-report" data-hash="report">Report</button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="g-tab-params" data-hash="params">Parameters</button>
+                <span class="ct">6 steps</span>
+              </div>
+              <div role="tabpanel" id="g-tab-steps" class="sy-pad">The steps tab.</div>
+              <div role="tabpanel" id="g-tab-report" class="sy-pad" hidden>The report tab.</div>
+              <div role="tabpanel" id="g-tab-params" class="sy-pad" hidden>The parameters tab.</div>
+            </section>
+          </div>
+          <p class="g-note">Add <code>data-tabs-hash</code> to keep the open tab in the URL (<code>#report</code>, from each tab's <code>data-hash</code>); links with <code>data-keep-hash</code> carry it along.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="tabs links sy-tabs a aria-current n count bad page tabs">
+          <header><b>Tabs that are links</b><code>.sy-tabs a[aria-current] · .n · .n.bad</code></header>
+          <div class="g-demo sunk">
+            <section class="sy-panel">
+              <nav class="sy-tabs" aria-label="Rule"><a href="#tabs" aria-current="page">Definition</a><a href="#tabs">Alerts <span class="n bad">3</span></a><a href="#tabs">Notifications <span class="n">12</span></a></nav>
+              <div class="sy-pad sy-mu">One page per tab.</div>
+            </section>
+          </div>
+        </article>
+
+        <article class="g-blk" data-search-text="page tabs sy-page-tabs tablist">
+          <header><b>Page tabs</b><code>.sy-page-tabs</code></header>
+          <div class="g-demo">
+            <div class="sy-tabs sy-page-tabs">
+              <div role="tablist" data-tabs>
+                <button type="button" role="tab" aria-selected="true" aria-controls="g-ptab-a">Overview</button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="g-ptab-b">History</button>
+              </div>
+            </div>
+            <div id="g-ptab-a" class="sy-mu">Tabs under the page header, splitting the whole page.</div>
+            <div id="g-ptab-b" class="sy-mu" hidden>The history.</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= CONFIRMATIONS ================= -->
+    <section class="g-sec" id="confirm">
+      <h2>Confirmations</h2>
+      <p>Never the browser's <code>confirm()</code>. A form with <code>data-confirm</code> opens the suite's dialog before it is sent; the texts come from the form's attributes, in the product's language.</p>
+      <div class="g-blocks">
+        <article class="g-blk" data-search-text="confirm dialog data-confirm data-confirm-text data-confirm-what data-confirm-action data-confirm-cancel sy-confirm">
+          <header><b>Confirm</b><code>form[data-confirm]</code></header>
+          <div class="g-demo row">
+            <form class="sy-inline-form" method="post" action="#confirm" data-confirm="Relaunch this run?" data-confirm-text="A new run starts from the failed step with the same payload." data-confirm-what="sync_products · 01JDQ7K2M4" data-confirm-cancel="Keep it">
+              <button class="sy-btn" type="submit"><i data-icon="relaunch" data-size="sm"></i>Relaunch</button>
+            </form>
+            <form class="sy-inline-form" method="post" action="#confirm" data-confirm="Cancel this run?" data-confirm-text="Running steps stop at the end of their batch. What was written stays." data-confirm-what="sync_products · batch 19 / 25" data-confirm-action="Cancel the run" data-confirm-cancel="Keep the run">
+              <button class="sy-btn dng" type="submit"><i data-icon="x" data-size="sm"></i>Cancel</button>
+            </form>
+          </div>
+          <p class="g-note">The confirming button takes the submit button's label unless <code>data-confirm-action</code> names it; a <code>.dng</code> submit button makes it red. <code>data-confirm-cancel</code> labels the other one.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="strong confirm acknowledge data-confirm-ack data-ack data-ack-target sy-check">
+          <header><b>Strong confirmation</b><code>data-confirm-ack · data-ack · data-ack-target</code></header>
+          <div class="g-demo">
+            <form class="sy-inline-form" method="post" action="#confirm" data-confirm="Delete the user?" data-confirm-what="support@example.com" data-confirm-ack="I understand this user loses access to every product." data-confirm-cancel="Keep the user">
+              <button class="sy-btn dng" type="submit">Delete the user</button>
+            </form>
+            <form method="post" action="#confirm" class="sy-form" style="padding: 0">
+              <label class="sy-check"><input type="checkbox" data-ack> Replay the writes already done</label>
+              <div class="sy-form-actions" style="justify-content: flex-start"><button class="sy-btn dng solid" type="submit" data-ack-target>Relaunch the step</button></div>
+            </form>
+          </div>
+          <p class="g-note">In the dialog, <code>data-confirm-ack</code> asks to tick a box first. On a page, <code>data-ack</code> enables the form's <code>data-ack-target</code> button.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="dialog static sy-dialog header body footer what no script page">
+          <header><b>The dialog's markup</b><code>.sy-dialog · .body · .what</code></header>
+          <div class="g-demo sunk">
+            <div class="sy-dialog" role="dialog" aria-labelledby="g-dlg">
+              <header><i data-icon="alert"></i><div><h3 id="g-dlg">Revoke this key?</h3><p>Calls with it are refused at once.</p></div></header>
+              <div class="body"><div class="what">tb_live_mobile…a41f</div></div>
+              <footer><button class="sy-btn" type="button">Keep the key</button><button class="sy-btn dng solid" type="button">Revoke the key</button></footer>
+            </div>
+          </div>
+          <p class="g-note">The script builds this for you. Draw it yourself only for the page a confirmation falls back to without JavaScript.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= FIGURES ================= -->
+    <section class="g-sec" id="figures">
+      <h2>Figures and series</h2>
+      <div class="g-blocks">
+        <article class="g-blk wide" data-search-text="kpi tiles figures sy-kpis sy-kpi value delta good bad sparkline sy-spark-line sy-spark-area sy_sparkline">
+          <header><b>Figure tiles</b><code>.sy-kpis · .sy-kpi · .delta · .sy-spark-line · .sy-spark-area</code></header>
+          <div class="g-demo">
+            <div class="sy-kpis">
+              <div class="sy-kpi"><div class="sy-th">Runs · 24 h</div><div class="value"><strong>1 344</strong></div><div class="delta good">+6.2% vs yesterday</div><svg width="100%" height="28" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><polygon class="sy-spark-area" points="0,28 0,18 20,21 40,20 50,12 60,7 80,10 90,6 110,11 120,8 120,28"/><polyline class="sy-spark-line" points="0,18 20,21 40,20 50,12 60,7 80,10 90,6 110,11 120,8"/></svg></div>
+              <div class="sy-kpi"><div class="sy-th">Failures · 24 h</div><div class="value"><strong class="sy-text-bad">17</strong><small>1.3%</small></div><div class="delta bad">+9 since 13:00</div></div>
+              <a class="sy-kpi" href="#figures"><div class="sy-th">Active runs</div><div class="value"><strong>3</strong><small>+ 1 waiting</small></div><div class="delta">oldest: 3 min 12 s</div></a>
+            </div>
+          </div>
+          <p class="g-note">The top of a list page. <code>sy_sparkline(values)</code> returns the <code>points</code>; give the <code>&lt;svg&gt;</code> <code>width="100%" height="28"</code>, the stylesheet does not size it. A tile can be a link (<code>a.sy-kpi</code>) to the list behind it.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="stats band sy-stats sy-stat v flush --n progress sy-progress ok bad rest">
+          <header><b>Figure band and progress</b><code>.sy-stats · .sy-stat · .flush · --n · .sy-progress</code></header>
+          <div class="g-demo">
+            <div class="g-wide">
+              <div class="sy-stats" style="margin-bottom: 0">
+                <div class="sy-stat"><div class="sy-th">Processed</div><div class="v">9 412 <small>/ 12 480</small></div></div>
+                <div class="sy-stat"><div class="sy-th">Failed</div><div class="v bad">89</div></div>
+                <div class="sy-stat"><div class="sy-th">Peak memory</div><div class="v">148 <small>MB</small></div></div>
+              </div>
+              <div class="sy-progress" role="img" aria-label="75% processed, 0.7% failed"><div class="ok" style="flex: 9323"></div><div class="bad" style="flex: 89"></div><div class="rest" style="flex: 3068"></div></div>
+            </div>
+            <section class="sy-panel">
+              <div class="sy-ph"><h2>Inside a panel</h2></div>
+              <div class="sy-stats flush" style="--n: 3">
+                <div class="sy-stat"><div class="sy-th">Sent</div><div class="v ok">412</div></div>
+                <div class="sy-stat"><div class="sy-th">Retrying</div><div class="v warning">2</div></div>
+                <a class="sy-stat" href="#figures"><div class="sy-th">Failed, a link</div><div class="v bad">3</div></a>
+              </div>
+            </section>
+          </div>
+        </article>
+
+        <article class="g-blk" data-search-text="gauge quota sy-quota sy-bar-track full warning bad ok">
+          <header><b>Gauges</b><code>.sy-quota · .sy-bar-track · .full · .&lt;tone&gt;</code></header>
+          <div class="g-demo">
+            <div class="sy-quota" style="width: 100%"><span style="width: 120px">daily quota</span><span class="sy-bar-track"><span style="width: 27%"></span></span><span>27%</span></div>
+            <div class="sy-quota" style="width: 100%"><span style="width: 120px">near the limit</span><span class="sy-bar-track warning"><span style="width: 86%"></span></span><span>86%</span></div>
+            <div class="sy-quota" style="width: 100%"><span style="width: 120px">limit reached</span><span class="sy-bar-track full"><span style="width: 100%"></span></span><span>100%</span></div>
+            <div class="sy-quota" style="width: 100%"><span style="width: 120px">fluxx_steps</span><span class="sy-bar-track ok"><span style="width: 12%"></span></span><span>42 msg</span></div>
+          </div>
+          <p class="g-note">A full gauge turns to stripes.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="bars series sy-bars stack --max --v --p sy-bars-axis strip sy-strip last outcomes">
+          <header><b>Bars and strip</b><code>.sy-bars · .stack · .sy-bars-axis · .sy-strip</code></header>
+          <div class="g-demo">
+            <div style="width: 100%">
+              <div class="sy-bars" style="--max: 40">
+                <span class="ok" style="--v: 12" title="12 at 08:00"></span><span class="ok" style="--v: 18"></span><span class="ok" style="--v: 22"></span><span class="bad" style="--v: 40" title="40 at 11:00"></span><span class="ok" style="--v: 30"></span><span class="warning" style="--v: 26"></span><span style="--v: 15"></span>
+                <span class="stack" style="--v: 34"><i class="ok" style="--p: 70"></i><i class="warning" style="--p: 20"></i><i class="bad" style="--p: 10"></i></span>
+              </div>
+              <div class="sy-bars-axis"><span>08:00</span><span>12:00</span><span>16:00</span></div>
+            </div>
+            <span class="sy-strip" title="Last 10 runs, oldest first"><i class="ok"></i><i class="ok"></i><i class="bad"></i><i class="ok"></i><i class="warning"></i><i class="ok"></i><i></i><i class="ok"></i><i class="ok"></i><i class="running"></i></span>
+          </div>
+          <p class="g-note"><code>--max</code> on the container, <code>--v</code> and a tone per bar (the accent without one); a <code>.stack</code> bar holds parts of <code>--p</code> %. <code>--h</code> sets the height (64 px).</p>
+        </article>
+
+        <article class="g-blk wide" data-search-text="chart bars legend tip tooltip sy-chart sy-legend sy-tip grid tick b-ok b-bad hover line dash">
+          <header><b>Chart, legend and tooltip</b><code>.sy-chart · .sy-legend · .sy-tip</code></header>
+          <div class="g-demo sunk">
+            <section class="sy-panel">
+              <div class="sy-ph"><h2>Runs per day <small>8 days</small></h2><div class="sy-legend"><span><i class="ok" style="--tone: var(--sy-sel)"></i>completed</span><span><i class="bad"></i>failed</span><span><i class="line" style="--tone: var(--sy-accent)"></i>trend</span><span><i class="dash"></i>average</span></div></div>
+              <div class="sy-chart" style="position: relative">
+                <svg viewBox="0 0 600 170" preserveAspectRatio="none" role="img" aria-label="Runs and failures per day">
+                  <g class="grid"><line x1="40" x2="600" y1="10" y2="10"/><line x1="40" x2="600" y1="80" y2="80"/><line x1="40" x2="600" y1="150" y2="150"/></g>
+                  <text class="tick" x="0" y="14">200</text><text class="tick" x="0" y="84">100</text><text class="tick" x="0" y="154">0</text>
+                  <rect class="b-ok" x="60" y="40" width="40" height="110"/><rect class="b-bad" x="60" y="30" width="40" height="10"/>
+                  <rect class="b-ok" x="125" y="60" width="40" height="90"/>
+                  <rect class="b-ok" x="190" y="20" width="40" height="130"/><rect class="b-bad" x="190" y="12" width="40" height="8"/>
+                  <g class="hover"><rect x="255" y="50" width="40" height="100"/></g>
+                  <rect class="b-ok" x="320" y="70" width="40" height="80"/>
+                  <rect class="b-ok" x="385" y="45" width="40" height="105"/><rect class="b-bad" x="385" y="25" width="40" height="20"/>
+                  <rect class="b-ok" x="450" y="55" width="40" height="95"/>
+                  <rect class="b-ok" x="515" y="35" width="40" height="115"/>
+                </svg>
+                <div class="sy-tip g-chart-tip"><b>Thu 26</b> · 143 runs · 0 failed</div>
+              </div>
+            </section>
+          </div>
+          <p class="g-note">The product draws the SVG (bars <code>.b-ok</code>, <code>.b-bad</code>, the hovered one in <code>.hover</code>, <code>.grid</code> lines, <code>.tick</code> labels) and positions <code>.sy-tip</code> over the bar. Legend marks: a square, <code>i.line</code> or <code>i.dash</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= TABLES ================= -->
+    <section class="g-sec" id="lists">
+      <h2>Tables</h2>
+      <p>A grid table: <code>--cols</code> sets the columns, <code>--min</code> the width under which it scrolls; below 560 px of table (not of screen) each row turns into a card with its <code>.sy-cell-label</code>s. Rows with <code>data-search-text</code> are dimmed by the page filter.</p>
+      <div class="g-blocks">
+        <article class="g-blk wide" data-search-text="table sy-table-wrap sy-table sy-tr head role row cell group sy-group sort sy-sort cell-stack strong sy-cell-label r bad warn sel foot sy-foot pages sy-pages --cols --min">
+          <header><b>Table</b><code>.sy-table · .sy-tr · .head · .sy-group · .sy-sort · .sy-foot · .sy-pages</code></header>
+          <div class="g-demo sunk">
+            <section class="sy-panel">
+              <div class="sy-ph"><h2>Runs <small>4 of 48</small></h2><div class="sy-segs inset"><button class="sy-seg" type="button" aria-pressed="true">all</button><button class="sy-seg" type="button" aria-pressed="false">failed</button></div></div>
+              <div class="sy-table-wrap">
+                <div class="sy-table" role="table" style="--cols: minmax(200px,2fr) 170px 100px 100px minmax(110px,1fr); --min: 720px">
+                  <div class="sy-tr head" role="row"><span role="columnheader"><a class="sy-sort on" href="#lists">Workflow ↓</a></span><span role="columnheader">Status</span><span role="columnheader" class="r"><a class="sy-sort" href="#lists">Processed</a></span><span role="columnheader" class="r">Duration</span><span role="columnheader">Started</span></div>
+                  <div class="sy-group" role="row">Catalogue<span class="n">3 workflows</span></div>
+                  <a class="sy-tr" role="row" href="#lists"><span role="cell" class="cell-stack"><span class="sy-cell-label">Workflow</span><span class="strong">Product sync</span><small>sync_products · 01JDQ7K2M4</small></span><span role="cell"><span class="sy-cell-label">Status</span><span class="sy-badge running">RUNNING</span></span><span role="cell" class="r"><span class="sy-cell-label">Processed</span>9 412</span><span role="cell" class="r"><span class="sy-cell-label">Duration</span>3 min 12</span><span role="cell"><span class="sy-cell-label">Started</span>14:02:11</span></a>
+                  <a class="sy-tr bad" role="row" href="#lists"><span role="cell" class="cell-stack"><span class="sy-cell-label">Workflow</span><span class="strong">Order export</span><small>export_orders · 01JDQ6R1QB</small></span><span role="cell"><span class="sy-cell-label">Status</span><span class="sy-badge bad">FAILED</span></span><span role="cell" class="r"><span class="sy-cell-label">Processed</span>212</span><span role="cell" class="r"><span class="sy-cell-label">Duration</span>48 s</span><span role="cell"><span class="sy-cell-label">Started</span>14:01:02</span></a>
+                  <a class="sy-tr warn" role="row" href="#lists"><span role="cell" class="cell-stack"><span class="sy-cell-label">Workflow</span><span class="strong">Price import</span><small>import_prices · 01JDQ5Z9AA</small></span><span role="cell"><span class="sy-cell-label">Status</span><span class="sy-badge ok striped">COMPLETED · WARNINGS</span></span><span role="cell" class="r"><span class="sy-cell-label">Processed</span>3 120</span><span role="cell" class="r"><span class="sy-cell-label">Duration</span>1 min 04</span><span role="cell"><span class="sy-cell-label">Started</span>13:45:00</span></a>
+                  <a class="sy-tr sel" role="row" href="#lists"><span role="cell" class="cell-stack"><span class="sy-cell-label">Workflow</span><span class="strong">Stock sync</span><small>sync_stock · 01JDQ5A1C3, selected</small></span><span role="cell"><span class="sy-cell-label">Status</span><span class="sy-badge ok">COMPLETED</span></span><span role="cell" class="r"><span class="sy-cell-label">Processed</span>812</span><span role="cell" class="r"><span class="sy-cell-label">Duration</span>12 s</span><span role="cell"><span class="sy-cell-label">Started</span>13:40:00</span></a>
+                </div>
+              </div>
+              <div class="sy-foot"><span>4 of 48 · 20 per page</span><nav class="sy-pages" aria-label="Pages"><a href="#lists" aria-label="Previous page">‹</a><a href="#lists" aria-current="page">1</a><a href="#lists">2</a><span>…</span><a href="#lists">12</a><a href="#lists" aria-label="Next page">›</a></nav></div>
+            </section>
+          </div>
+          <p class="g-note">A row is a real link (<code>a.sy-tr</code>), so the keyboard reaches it. Row tones: <code>.bad</code>, <code>.warn</code>, <code>.sel</code>; <code>.dim</code> is what the page filter sets. <code>.r</code> right-aligns a figure.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="table cells wrap clamp span link data-href row click sy-tr link">
+          <header><b>Cells and clickable rows</b><code>.wrap · .clamp · .span · .sy-tr.link[data-href]</code></header>
+          <div class="g-demo sunk">
+            <section class="sy-panel">
+              <div class="sy-table" role="table" style="--cols: 70px minmax(0,1fr) minmax(0,1.4fr)">
+                <div class="sy-tr head" role="row"><span role="columnheader">Time</span><span role="columnheader">Job</span><span role="columnheader">Result</span></div>
+                <div class="sy-tr link bad" role="row" data-href="#lists"><span role="cell">14:02</span><span role="cell"><a href="#lists">tollbooth.inbound_poll</a></span><span role="cell"><span class="clamp" title="RuntimeException · Command tollbooth:inbound:poll returned the code 1 after 3 attempts; the mailbox refused the login.">RuntimeException · Command tollbooth:inbound:poll returned the code 1 after 3 attempts; the mailbox refused the login.</span></span></div>
+                <div class="sy-tr link" role="row" data-href="#lists"><span role="cell">14:00</span><span role="cell" class="wrap"><a href="#lists">catalog_sync_every_two_minutes</a></span><span role="cell">ok · 84 ms</span></div>
+                <div class="sy-tr" role="row"><span role="cell" class="span">Nothing older in the last 24 h.</span></div>
+              </div>
+            </section>
+          </div>
+          <p class="g-note"><code>.clamp</code> keeps 2 lines (the whole text in <code>title</code>), <code>.wrap</code> lets a cell wrap, <code>.span</code> runs across. A <code>data-href</code> row opens on a click (Ctrl or middle click: a new tab) unless a link or button was clicked; keep a real link in it for the keyboard.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="table narrow phone card container query">
+          <header><b>The same table, narrow</b><code>@container ≤ 560px</code></header>
+          <div class="g-demo sunk">
+            <div class="g-narrow">
+              <section class="sy-panel">
+                <div class="sy-table-wrap">
+                  <div class="sy-table" role="table" style="--cols: minmax(200px,2fr) 130px 90px">
+                    <div class="sy-tr head" role="row"><span role="columnheader">Workflow</span><span role="columnheader">Status</span><span role="columnheader" class="r">Processed</span></div>
+                    <a class="sy-tr" role="row" href="#lists"><span role="cell" class="cell-stack"><span class="strong">Product sync</span><small>sync_products</small></span><span role="cell"><span class="sy-cell-label">Status</span><span class="sy-badge running">RUNNING</span></span><span role="cell" class="r"><span class="sy-cell-label">Processed</span>9 412</span></a>
+                    <a class="sy-tr bad" role="row" href="#lists"><span role="cell" class="cell-stack"><span class="strong">Order export</span><small>export_orders</small></span><span role="cell"><span class="sy-cell-label">Status</span><span class="sy-badge bad">FAILED</span></span><span role="cell" class="r"><span class="sy-cell-label">Processed</span>212</span></a>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+          <p class="g-note">It follows the table's width, not the screen's: wrap it in <code>.sy-table-wrap</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= FORMS ================= -->
+    <section class="g-sec" id="forms">
+      <h2>Forms</h2>
+      <div class="g-blocks">
+        <article class="g-blk" data-search-text="form fields sy-form-panel sy-form sy-field input select textarea help small error err aria-invalid disabled readonly sy-check sy-form-actions sy-field-error">
+          <header><b>Fields</b><code>.sy-form · .sy-field · .err · .sy-check · .sy-form-actions</code></header>
+          <div class="g-demo sunk">
+            <form class="sy-panel sy-form-panel" method="post" action="#forms">
+              <div class="sy-ph"><h2>New API key</h2></div>
+              <div class="sy-form">
+                <div class="sy-field"><label for="g-f-name">Consumer</label><input id="g-f-name" name="name" value="erp-orders-sync"><small>The name shown in the logs and the statistics.</small></div>
+                <div class="sy-field"><label for="g-f-plan">Plan</label><select id="g-f-plan" name="plan"><option>free</option><option selected>partner</option><option>pro</option></select></div>
+                <div class="sy-field"><label for="g-f-mail">Contact e-mail</label><input id="g-f-mail" name="mail" value="ops@" aria-invalid="true" aria-describedby="g-f-mail-err"><span class="sy-field-error" id="g-f-mail-err">Type a full address, for example ops@partner.com.</span></div>
+                <div class="sy-field"><label for="g-f-note">Note</label><textarea id="g-f-note" name="note" rows="2">Rotated every 90 days.</textarea></div>
+                <div class="sy-field"><label for="g-f-id">ID</label><input id="g-f-id" value="key_01JDQ7" readonly></div>
+                <label class="sy-check"><input type="checkbox" name="store" checked> Store the key in the database</label>
+                <div class="sy-form-actions"><button class="sy-btn" type="button">Cancel</button><button class="sy-btn pri" type="submit">Create the key</button></div>
+              </div>
+            </form>
+          </div>
+          <p class="g-note">Label above, help under, the error in place of the help, saying what to fix (<code>.sy-field-error</code>, or <code>.err</code> inside the field, with <code>aria-invalid</code>). Fields are in mono: one types technical values there.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="choices radio checkbox sy-choices sy-radio sy-checkbox labelled boxes">
+          <header><b>Choices</b><code>.sy-choices · input.sy-radio · input.sy-checkbox</code></header>
+          <div class="g-demo">
+            <div class="sy-choices" role="radiogroup" aria-label="Overlap"><label><input type="radio" name="g-overlap" checked> skip</label><label><input type="radio" name="g-overlap"> wait</label><label><input type="radio" name="g-overlap"> allow</label></div>
+            <div class="sy-choices" aria-label="Channels"><label><input type="checkbox" checked> mail</label><label><input type="checkbox" checked> slack</label><label><input type="checkbox"> webhook</label><label><input type="checkbox" disabled> sms</label></div>
+            <label class="sy-check"><input class="sy-checkbox" type="checkbox" checked> Notify me of critical alerts</label>
+            <label class="sy-check"><input class="sy-radio" type="radio" name="g-solo" checked> A square radio on its own</label>
+          </div>
+          <p class="g-note">A few options: labelled boxes rather than a select.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="switch toggle setting sy-switch knob txt">
+          <header><b>Setting switches</b><code>.sy-switch · .knob · .txt</code></header>
+          <div class="g-demo sunk">
+            <label class="sy-switch"><input type="checkbox" checked><span class="knob"></span><span class="txt"><b>Daily summary by e-mail</b><small>Every morning at 7:00, the failed and warning runs of the last 24 h.</small></span></label>
+            <label class="sy-switch"><input type="checkbox"><span class="knob"></span><span class="txt"><b>Purge payloads after 30 days</b><small>Reports and statistics stay. Purged payloads can no longer be replayed.</small></span></label>
+          </div>
+          <p class="g-note">The whole card is clickable and stays a real checkbox for the keyboard and screen readers.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="dependent fields show hide data-show-for data-show-value select radio">
+          <header><b>Dependent fields</b><code>data-show-for · data-show-value</code></header>
+          <div class="g-demo">
+            <div class="sy-form" style="padding: 0; align-self: stretch">
+              <div class="sy-field"><label for="g-kind">Source</label><select id="g-kind" name="kind"><option value="webhook">webhook</option><option value="file">file</option><option value="mail">mail</option></select></div>
+              <div class="sy-field" data-show-for="g-kind" data-show-value="webhook"><label for="g-url">Path</label><input id="g-url" name="path" value="/hooks/orders"></div>
+              <div class="sy-field" data-show-for="g-kind" data-show-value="file|mail"><label for="g-every">Poll every</label><input id="g-every" name="every" value="5 min"><small>Shown for file and mail.</small></div>
+            </div>
+          </div>
+          <p class="g-note">A block shows while the select (its id) or radio group (its name) holds one of the values; its fields are disabled while hidden, so they are not sent.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="inline form button post sy-inline-form sy_token">
+          <header><b>A form that is only a button</b><code>.sy-inline-form · sy_token()</code></header>
+          <div class="g-demo row">
+            <form class="sy-inline-form" method="post" action="#forms"><input type="hidden" name="_token" value="{{ sy_token('run', job.id) }}"><button class="sy-btn sm" type="submit">Run now</button></form>
+            <a class="sy-btn sm ghost" href="#forms">Edit</a>
+          </div>
+          <p class="g-note">A POST action next to links. <code>sy_token(action, subject)</code> signs it; <code>FormGuard</code> checks the signature and the request's origin.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= CODE ================= -->
+    <section class="g-sec" id="code">
+      <h2>Code and errors</h2>
+      <div class="g-blocks">
+        <article class="g-blk" data-search-text="code json pre sy-code sy_json at kw s nu ty mu2 md bad">
+          <header><b>Code</b><code>pre.sy-code · .at · .s · .nu · .kw · .ty · .mu2 · .md</code></header>
+          <div class="g-demo sunk">
+            <section class="sy-panel">
+              <div class="sy-ph"><h2>Payload <small>write_shopify · batch 18</small></h2><button class="sy-btn sm" type="button" data-copy="{&quot;sku&quot;:&quot;SKU-88412&quot;}"><i data-icon="copy" data-size="sm"></i><span data-copy-label data-done="Copied">Copy</span></button></div>
+<pre class="sy-code">{
+  <span class="at">"sku"</span>: <span class="s">"SKU-88412"</span>,
+  <span class="at">"price"</span>: { <span class="at">"amount"</span>: <span class="nu">129.9</span>, <span class="at">"currency"</span>: <span class="s">"EUR"</span> },
+  <span class="at">"published"</span>: <span class="kw">true</span>,
+  <span class="mu2">// a note</span> <span class="ty">Money</span> <span class="bad">invalid</span>
+}</pre>
+            </section>
+          </div>
+          <p class="g-note"><code>sy_json(json)</code> colours JSON on the server. <code>pre.sy-code.md</code> is for Markdown-like text, its <code>&lt;b&gt;</code> in bold.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="collapse details summary sy-collapse meta chevron">
+          <header><b>Collapsible block</b><code>details.sy-collapse · .meta</code></header>
+          <div class="g-demo sunk">
+            <details class="sy-collapse" open>
+              <summary><i data-icon="chevron" data-size="sm"></i>Error context<span class="meta">4 keys · 212 B</span></summary>
+<pre class="sy-code">{ <span class="at">"attempt"</span>: <span class="nu">2</span>, <span class="at">"retry_after"</span>: <span class="nu">2</span> }</pre>
+            </details>
+            <details class="sy-collapse">
+              <summary><i data-icon="chevron" data-size="sm"></i>Input payload<span class="meta">500 records · 1.2 MB</span></summary>
+              <div class="sy-empty">The first 20 records.</div>
+            </details>
+          </div>
+          <p class="g-note">A real <code>&lt;details&gt;</code>: open or closed without JavaScript. The summary says what is inside.</p>
+        </article>
+
+        <article class="g-blk wide" data-search-text="error box sy-error top msg where time technical business">
+          <header><b>Error box</b><code>.sy-error · .top · .msg · .where</code></header>
+          <div class="g-demo sunk">
+            <div class="sy-error">
+              <div class="top"><span class="sy-badge bad">TECHNICAL</span><span class="sy-chip">SHOPIFY_429</span><span class="sy-m sy-mu" style="font-size: 11px">Partner\RateLimited</span><time datetime="2026-11-28T14:04:51">14:04:51</time></div>
+              <div class="msg">Shopify answered 429 Too Many Requests after 2 attempts.</div>
+              <div class="where">write_shopify · batch 18 · SKU-88412 · retry at 14:04:53</div>
+            </div>
+            <div class="sy-error">
+              <div class="top"><span class="sy-badge warning">BUSINESS</span><span class="sy-chip">MISSING_IMAGE</span><time datetime="2026-11-28T14:03:12">14:03:12</time></div>
+              <div class="msg">Main image missing: the product is written without a picture.</div>
+              <div class="where">map_products · batch 12 · 41 products</div>
+            </div>
+          </div>
+          <p class="g-note">Category, code, class and time, then the message, then where it happened. The context goes in a collapsible block under it.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= HEALTH ================= -->
+    <section class="g-sec" id="health">
+      <h2>Health</h2>
+      <div class="g-blocks">
+        <article class="g-blk wide" data-search-text="health checks sy-checks sy-check-row n t facts sy-facts environment">
+          <header><b>Checks and facts</b><code>.sy-checks · .sy-check-row · .sy-facts</code></header>
+          <div class="g-demo sunk">
+            <section class="sy-panel">
+              <div class="sy-ph"><h2>Fluxx <small>1 critical · 1 warning · 2 ok</small></h2></div>
+              <div class="sy-checks">
+                <div class="sy-check-row bad"><span class="sy-dot bad"></span><span class="n">fluxx_continue</span><span>142 messages and no worker reads the queue</span><a class="t" href="#health">how to fix →</a></div>
+                <div class="sy-check-row warning"><span class="sy-dot warning"></span><span class="n">failed runs</span><span>export_orders fails since 14:01 (3 runs in a row)</span><a class="t" href="#health">see the runs →</a></div>
+                <div class="sy-check-row"><span class="sy-dot ok"></span><span class="n">workers</span><span>3 active · last heartbeat 2 s ago</span><span class="t">2 s</span></div>
+                <div class="sy-check-row"><span class="sy-dot ok"></span><span class="n">schema</span><span>up to date</span><span class="t">1 min</span></div>
+              </div>
+              <div class="sy-facts"><span>PHP <b>8.5.13</b></span><span>Symfony <b>8.2.0</b></span><span>database <b>PostgreSQL 17</b></span></div>
+            </section>
+          </div>
+          <p class="g-note">One row per check, the worst first, with a link to what explains or fixes it. The same block for each product's health page and the suite's.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= LIVE ================= -->
+    <section class="g-sec" id="live">
+      <h2>Live</h2>
+      <p>A page that refreshes itself shows <code>{{ sy_live() }}</code> first in its header's <code>.sy-actions</code>. The two below are real: choose what their next refresh does, then pause, resume or retry them.</p>
+      <div class="g-blocks">
+        <article class="g-blk" data-search-text="live indicator refresh sy_live sy-live sy-live-chip sy-live-bar sy-live-btn sy-spinner data-refresh standard follow pause error offline">
+          <header><b>Live indicator</b><code>sy_live() · sy_live('follow')</code></header>
+          <div class="g-demo">
+            <div class="sy-actions">
+              <span class="sy-live" hidden data-refresh="standard" data-refresh-every="5" data-refresh-key="gallery.standard" data-state="live" data-refresh-text='{"loading":"Loading…","live":"Live","paused":"Paused","error":"Refresh failed","offline":"Connection lost","retry_in":"retry in %seconds% s","last":"last %time%","updated":"Last refresh at %time%","pause":"Pause live updates","resume":"Resume live updates","retry":"Retry now"}'><span class="sy-live-chip"><span class="sy-spinner" aria-hidden="true"></span><span class="sy-dot" aria-hidden="true"></span><b data-refresh-label>Live</b><span data-refresh-time></span><span class="sy-live-bar" aria-hidden="true"></span></span><button type="button" class="sy-live-btn" data-refresh-toggle aria-label="Pause live updates" title="Pause live updates"><i data-icon="pause" data-size="sm"></i><i data-icon="play" data-size="sm"></i><i data-icon="relaunch" data-size="sm"></i></button><span class="sy-sr" role="status" data-refresh-status></span></span>
+              <button class="sy-btn pri" type="button">Primary, last</button>
+            </div>
+            <div class="sy-actions">
+              <span class="sy-live" hidden data-refresh="follow" data-refresh-every="1" data-refresh-key="gallery.follow" data-state="live" data-refresh-text='{"loading":"Loading…","live":"Live","paused":"Paused","error":"Refresh failed","offline":"Connection lost","retry_in":"retry in %seconds% s","last":"last %time%","updated":"Last refresh at %time%","pause":"Pause live updates","resume":"Resume live updates","retry":"Retry now"}'><span class="sy-live-chip"><span class="sy-spinner" aria-hidden="true"></span><span class="sy-dot" aria-hidden="true"></span><b data-refresh-label>Live</b><span data-refresh-time></span><span class="sy-live-bar" aria-hidden="true"></span></span><button type="button" class="sy-live-btn" data-refresh-toggle aria-label="Pause live updates" title="Pause live updates"><i data-icon="pause" data-size="sm"></i><i data-icon="play" data-size="sm"></i><i data-icon="relaunch" data-size="sm"></i></button><span class="sy-sr" role="status" data-refresh-status></span></span>
+            </div>
+          </div>
+          <template class="g-src">{# Lists and dashboards: every 5 s, replaces each [data-refresh-region] from the page itself #}
+<div class="sy-actions">
+  {{ sy_live() }}
+  <button class="sy-btn pri" type="button">Primary, last</button>
+</div>
+
+{# A page that follows something running: every second, pulsing dot #}
+{{ sy_live('follow', {key: 'runs'}) }}
+
+{# A page that renders its own data #}
+<script>
+  document.addEventListener('sy:refresh', (event) => event.detail.wait(loadAndRender()));
+</script></template>
+          <div class="g-demo row" style="padding-top: 0">
+            <span class="sy-mu" style="font-size: 12px">Next refresh:</span>
+            <div class="sy-segs" role="group" aria-label="Outcome of the next refresh" data-g-outcome><button class="sy-seg" type="button" aria-pressed="true" value="live">succeeds</button><button class="sy-seg" type="button" aria-pressed="false" value="error">fails</button><button class="sy-seg" type="button" aria-pressed="false" value="offline">connection lost</button></div>
+          </div>
+          <p class="g-note">Failures are retried after 5, 10, 20 then 30 s; nothing is fetched while the tab is hidden. Options: <code>url</code>, <code>key</code>, <code>paused</code>, <code>now</code>, <code>every</code>, <code>text</code>. Dispatch <code>sy:refresh-now</code> on the document to refresh after an action.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="live static sy-live error offline spinner pulse header">
+          <header><b>Static state</b><code>.sy-live · .error · .offline · .sy-spinner</code></header>
+          <div class="g-demo">
+            <span class="sy-live"><span class="sy-spinner"></span><b>Loading</b></span>
+            <span class="sy-live"><span class="sy-dot running pulse"></span><b>Live</b> · 1 s ago</span>
+            <span class="sy-live error"><span class="sy-dot bad"></span><b>Error</b> · the server answered 500</span>
+            <span class="sy-live offline"><span class="sy-dot warning"></span><b>Offline</b> · resumes when the connection is back</span>
+          </div>
+          <p class="g-note">For a line in a panel header that only tells a state; a page that refreshes uses <code>sy_live()</code>.</p>
+        </article>
+
+        <article class="g-blk wide" data-search-text="feed activity sy-feed sy-feed-row fresh untimed time">
+          <header><b>Activity feed</b><code>.sy-feed · .sy-feed-row · .fresh · .untimed</code></header>
+          <div class="g-demo sunk">
+            <section class="sy-panel">
+              <div class="sy-ph"><h2>Activity <small>active runs</small></h2><button class="sy-btn sm" type="button" data-g-feed>Add a row</button></div>
+              <div class="sy-feed" id="g-feed">
+                <div class="sy-feed-row"><time>14:05:12</time><span class="sy-dot ok"></span><span>sync_products · batch 18 done · 500 products written</span></div>
+                <div class="sy-feed-row"><time>14:05:09</time><span class="sy-dot warning"></span><span>sync_products · write_shopify · retry 2/3 after a 429</span></div>
+                <div class="sy-feed-row"><time>14:04:58</time><span class="sy-dot running"></span><span><a href="#live">export_orders</a> · relaunched by ops@example.com</span></div>
+                <div class="sy-feed-row untimed"><span class="sy-dot waiting"></span><span>shipping_status · next poll at 14:10 (untimed row)</span></div>
+              </div>
+            </section>
+          </div>
+          <p class="g-note">New rows come in at the top with <code>.fresh</code>, a short highlight.</p>
+        </article>
+
+        <article class="g-blk" data-search-text="trail timeline steps sy-trail what happened method">
+          <header><b>Trail</b><code>ol.sy-trail</code></header>
+          <div class="g-demo sunk">
+            <section class="sy-panel">
+              <ol class="sy-trail">
+                <li><span class="sy-dot ok"></span><div><b>Call sent</b><small><span class="sy-method post">POST</span> /api/contacts · 200 in 84 ms</small></div><time>14:02:11</time></li>
+                <li><span class="sy-dot warning"></span><div><b>Token renewed</b><small>the first one had expired (401)</small></div><time>14:02:12</time></li>
+                <li><span class="sy-dot bad"></span><div><b>Refused</b><small>INVALID_EMAIL_ADDRESS · no retry</small></div><time>14:02:13</time></li>
+              </ol>
+            </section>
+          </div>
+          <p class="g-note">What happened, in order.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= ACCESS ================= -->
+    <section class="g-sec" id="access">
+      <h2>Access</h2>
+      <div class="g-blocks">
+        <article class="g-blk" data-search-text="login sign in sy-login top">
+          <header><b>Sign-in</b><code>.sy-login · .top</code></header>
+          <div class="g-demo sunk" style="align-items: center">
+            <form class="sy-login" method="post" action="#access">
+              <div class="top"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"/><path d="M1 12h14" style="stroke:var(--sy-edge)"/></svg><span>switchyard</span></div>
+              <div class="sy-form" style="padding-top: 8px">
+                <div class="sy-notice bad" style="margin: 0"><span class="sy-dot bad"></span><div>Wrong e-mail or password.</div></div>
+                <div class="sy-field"><label for="g-l-mail">E-mail</label><input id="g-l-mail" name="email" autocomplete="username" value="ops@example.com"></div>
+                <div class="sy-field"><label for="g-l-pass">Password</label><input id="g-l-pass" name="password" type="password" autocomplete="current-password" value="secret-secret"></div>
+                <button class="sy-btn pri" type="submit" style="justify-content: center; height: 36px">Sign in</button>
+              </div>
+            </form>
+          </div>
+          <p class="g-note">Drawn by switchyard-kit: one sign-in for the whole suite.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= HELPERS ================= -->
+    <section class="g-sec" id="helpers">
+      <h2>Twig helpers</h2>
+      <p>What the templates call besides the classes. The script attributes are all in the blocks above and in the README's <i>Script behaviours</i>.</p>
+      <div class="g-blocks">
+        <article class="g-blk wide" data-g-nocode data-search-text="twig filters functions sy_number sy_percent sy_compact sy_signed sy_change sy_truncate sy_asset sy_icon sy_token sy_sparkline sy_json sy_ago sy_live format">
+          <header><b>Filters and functions</b><code>Switchyard\Ui\Twig\UiExtension · Format</code></header>
+          <div class="g-demo sunk">
+            <section class="sy-panel">
+              <div class="sy-table-wrap">
+                <div class="sy-table" role="table" style="--cols: minmax(220px,1fr) minmax(160px,1fr) minmax(200px,1.4fr); --min: 620px">
+                  <div class="sy-tr head" role="row"><span role="columnheader">Call</span><span role="columnheader">Gives</span><span role="columnheader">For</span></div>
+                  <div class="sy-tr" role="row"><span role="cell">3214|sy_number</span><span role="cell">3 214</span><span role="cell" class="wrap">a count, thin-space thousands</span></div>
+                  <div class="sy-tr" role="row"><span role="cell">0.0042|sy_percent</span><span role="cell">0.42%</span><span role="cell" class="wrap">a ratio; second argument: decimals (2)</span></div>
+                  <div class="sy-tr" role="row"><span role="cell">12480|sy_compact</span><span role="cell">12k</span><span role="cell" class="wrap">a figure in a tight spot (k, M)</span></div>
+                  <div class="sy-tr" role="row"><span role="cell">0.091|sy_signed(2)</span><span role="cell">+0.09</span><span role="cell" class="wrap">a difference, with its sign (±0 for none)</span></div>
+                  <div class="sy-tr" role="row"><span role="cell">0.062|sy_change</span><span role="cell">+6.2%</span><span role="cell" class="wrap">a change as a ratio (×806 when huge)</span></div>
+                  <div class="sy-tr" role="row"><span role="cell">text|sy_truncate(40)</span><span role="cell">…</span><span role="cell" class="wrap">cut to a length, with an ellipsis</span></div>
+                  <div class="sy-tr" role="row"><span role="cell">sy_icon('copy', 'sm')</span><span role="cell">&lt;svg class="sy-icon sm"&gt;</span><span role="cell" class="wrap">an icon of the sprite (see Foundations)</span></div>
+                  <div class="sy-tr" role="row"><span role="cell">sy_asset('acme', 'app.css')</span><span role="cell">a versioned URL</span><span role="cell" class="wrap">a file of a package registered in asset_packages</span></div>
+                  <div class="sy-tr" role="row"><span role="cell">sy_token('run', id)</span><span role="cell">an HMAC</span><span role="cell" class="wrap">the hidden field of a signed form (FormGuard)</span></div>
+                  <div class="sy-tr" role="row"><span role="cell">sy_sparkline(values)</span><span role="cell">0,25 60,3 120,14</span><span role="cell" class="wrap">the points of a .sy-spark-line (120 × 28)</span></div>
+                  <div class="sy-tr" role="row"><span role="cell">sy_json(json)</span><span role="cell">coloured HTML</span><span role="cell" class="wrap">the content of a pre.sy-code</span></div>
+                  <div class="sy-tr" role="row"><span role="cell">sy_ago(ms)</span><span role="cell">{unit, count}</span><span role="cell" class="wrap">"3 minutes ago", translated by the product</span></div>
+                  <div class="sy-tr" role="row"><span role="cell">sy_live(mode, options)</span><span role="cell">the live indicator</span><span role="cell" class="wrap">a page that refreshes itself (see Live)</span></div>
+                </div>
+              </div>
+            </section>
+          </div>
+          <p class="g-note">The same formatting for text built in PHP: <code>Switchyard\Ui\Twig\Format</code>.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+// The gallery's own behaviour. It runs before switchyard.js (a module, deferred), so the markup it reads is the
+// markup as written, before the script sets aria-pressed, hides panels or starts the live indicators.
+(() => {
+  const SPRITE = '../public/icons.svg';
+  if (location.protocol === 'file:') document.getElementById('g-file').style.display = 'flex';
+
+  // Markup of each block, as a template writes it: icons as sy_icon(), the gallery's own attributes left out.
+  const dedent = (text) => {
+    const lines = text.replace(/^\s*\n/, '').replace(/\s+$/, '').split('\n');
+    const indent = Math.min(...lines.filter((line) => line.trim()).map((line) => line.match(/^ */)[0].length));
+    return lines.map((line) => line.slice(indent)).join('\n');
+  };
+  const twig = (html) => html
+    .replace(/<i data-icon="([a-z-]+)"(?: data-size="(sm)")?><\/i>/g, (_, name, size) => `{{ sy_icon('${name}'${size ? `, '${size}'` : ''}) }}`)
+    .replace(/ data-g-[a-z-]+(="[^"]*")?/g, '')
+    .replace(/ class="([^"]*)"/g, (all, classes) => {
+      const kept = classes.split(/\s+/).filter((name) => name && !name.startsWith('g-')).join(' ');
+      return kept ? ` class="${kept}"` : '';
+    })
+    .replace(/=""/g, '');
+  const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const paint = (text) => escape(text)
+    .replace(/(\{\{.*?\}\}|\{#.*?#\})/g, '<span class="kw">$1</span>')
+    .replace(/(class=)("[^"]*")/g, '$1<span class="s">$2</span>');
+
+  for (const block of document.querySelectorAll('.g-blk:not([data-g-nocode])')) {
+    const source = block.querySelector('template.g-src');
+    const demo = block.querySelector('.g-demo');
+    const code = source ? source.innerHTML.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') : twig(dedent(demo.innerHTML));
+    const details = document.createElement('details');
+    details.className = 'sy-collapse g-code';
+    const lines = code.split('\n').length;
+    details.innerHTML = `<summary><i data-icon="chevron" data-size="sm"></i>Markup<span class="meta">${lines} line${lines > 1 ? 's' : ''}</span>`
+      + `<button class="sy-btn sm" type="button"><i data-icon="copy" data-size="sm"></i><span data-copy-label data-done="Copied">Copy</span></button></summary>`
+      + `<pre class="sy-code">${paint(code)}</pre>`;
+    const copy = details.querySelector('button');
+    copy.dataset.copy = code;
+    // The copy button sits in the summary: a click copies without folding the block.
+    copy.addEventListener('click', (event) => event.preventDefault());
+    block.append(details);
+  }
+
+  // Icons: what sy_icon() prints.
+  for (const icon of document.querySelectorAll('i[data-icon]')) {
+    icon.outerHTML = `<svg class="sy-icon${icon.dataset.size ? ` ${icon.dataset.size}` : ''}" aria-hidden="true"><use href="${SPRITE}#${icon.dataset.icon}"></use></svg>`;
+  }
+
+  // Forms go nowhere: say what would have been sent. A form waiting for its confirmation is left to switchyard.js.
+  const toast = document.createElement('div');
+  toast.className = 'sy-notice ok g-toast';
+  toast.hidden = true;
+  document.body.append(toast);
+  let hide = null;
+  const say = (html) => {
+    toast.innerHTML = `<span class="sy-dot ok"></span><div>${html}</div>`;
+    toast.hidden = false;
+    clearTimeout(hide);
+    hide = setTimeout(() => { toast.hidden = true; }, 3000);
+  };
+  document.addEventListener('submit', (event) => {
+    const form = event.target;
+    event.preventDefault();
+    if (form.dataset.confirm !== undefined && form.dataset.confirmed !== '1') return;
+    const fields = [...new FormData(form, event.submitter ?? null).entries()].map(([name, value]) => `${escape(name)}=${escape(String(value))}`);
+    say(`<b>Sent.</b> ${escape((form.method || 'get').toUpperCase())} ${fields.length ? `<span class="sy-m">${fields.join(' · ')}</span>` : 'with no field'}`);
+  });
+
+  // Segmented controls of the gallery: one pressed at a time (a product does this itself, or with links).
+  document.addEventListener('click', (event) => {
+    const seg = event.target instanceof Element ? event.target.closest('.sy-segs .sy-seg:not([data-contrast-choice])') : null;
+    if (!seg) return;
+    for (const other of seg.parentElement.querySelectorAll('.sy-seg')) other.setAttribute('aria-pressed', String(other === seg));
+  });
+
+  // The live indicators render "their own data": the chosen outcome decides how the next refresh ends.
+  const outcome = document.querySelector('[data-g-outcome]');
+  document.addEventListener('sy:refresh', (event) => {
+    const chosen = outcome.querySelector('[aria-pressed=true]')?.value ?? 'live';
+    event.detail.wait(new Promise((resolve, reject) => setTimeout(() => {
+      if (chosen === 'error') reject(new Error('refresh 500'));
+      else if (chosen === 'offline') reject(new TypeError('Failed to fetch'));
+      else resolve();
+    }, 250)));
+  });
+
+  // The feed: a new row at the top, highlighted.
+  const feed = document.getElementById('g-feed');
+  const tones = ['ok', 'running', 'warning', 'ok', 'bad'];
+  let added = 0;
+  document.querySelector('[data-g-feed]').addEventListener('click', () => {
+    const time = new Date().toLocaleTimeString('en-GB', { hour12: false });
+    const tone = tones[added++ % tones.length];
+    const row = document.createElement('div');
+    row.className = 'sy-feed-row fresh';
+    row.innerHTML = `<time>${time}</time><span class="sy-dot ${tone}"></span><span>sync_products · batch ${19 + added} · ${tone}</span>`;
+    feed.prepend(row);
+    while (feed.children.length > 8) feed.lastElementChild.remove();
+  });
+
+  // The side menu follows the section on screen.
+  const links = new Map([...document.querySelectorAll('#g-side .sy-nav')].map((link) => [link.hash.slice(1), link]));
+  const spy = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      for (const [id, link] of links) link.classList.toggle('on', id === entry.target.id);
+    }
+  }, { rootMargin: '-10% 0px -80% 0px' });
+  for (const section of document.querySelectorAll('.g-sec')) spy.observe(section);
+})();
+</script>
+</body>
+</html>
