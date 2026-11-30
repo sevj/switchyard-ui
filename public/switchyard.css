@@ -130,7 +130,7 @@ button{font:inherit}
 .sy-kpi .delta{font:12px var(--sy-mono);color:var(--sy-muted)}
 .sy-kpi .delta.good{color:var(--sy-ok)}
 .sy-kpi .delta.bad{color:var(--sy-bad)}
-.sy-kpi svg{display:block}
+.sy-kpi svg{display:block;width:100%;height:28px}
 .sy-panel{background:var(--sy-panel);border:1px solid var(--sy-line);margin-bottom:24px}
 .sy-ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:14px 20px;border-bottom:1px solid var(--sy-line)}
 .sy-ph h2{margin:0;font-size:14px;font-weight:600}
