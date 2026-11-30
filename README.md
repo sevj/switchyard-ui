@@ -15,13 +15,13 @@ Requires PHP 8.4 and Symfony 7.4 or 8.x. MIT licence.
 | Piece | Name |
 | --- | --- |
 | Stylesheet | `public/switchyard.css`: tokens (`--sy-*`), dark, light and automatic themes, every class prefixed `sy-`, inside `@layer switchyard`; a product appends its own rules to the same layer, so selector specificity decides as in one stylesheet |
-| Script | `public/switchyard.js`: page filter (`/`), tabs, copy, confirmations, theme choice, suite search dialog (Ctrl K) |
+| Script | `public/switchyard.js`: page filter (`/`), tabs, copy, confirmations, theme choice, suite search dialog (Ctrl K), live refresh |
 | Fonts | Inter and JetBrains Mono, shipped with their OFL licences |
 | Icons | `public/icons.svg`, drawn with `sy_icon(name, size)` |
 | Head | `@SwitchyardUi/_head.html.twig`: theme bootstrap, stylesheet and script |
 | Asset route | `switchyard_ui_asset`, at `{prefix}/assets/{package}/{file}`, versioned by content hash: import the route type `switchyard_ui` under the product's prefix, or call `Switchyard\Ui\Asset\AssetRoutes::add($routes, $prefix)` from a route loader |
 | Twig filters | `sy_number`, `sy_percent`, `sy_compact`, `sy_signed`, `sy_change`, `sy_truncate` |
-| Twig functions | `sy_asset(package, file)`, `sy_icon(name, size)`, `sy_token(action, subject)`, `sy_sparkline`, `sy_json`, `sy_ago` |
+| Twig functions | `sy_asset(package, file)`, `sy_icon(name, size)`, `sy_token(action, subject)`, `sy_sparkline`, `sy_json`, `sy_ago`, `sy_live(mode, options)` |
 | PHP formatting | `Switchyard\Ui\Twig\Format`: the filters' number, percent and duration formatting, for text a product builds in PHP (a summary card) |
 | Signed forms | `Switchyard\Ui\Form\FormGuard`: HMAC of action and subject with `kernel.secret`, plus `Sec-Fetch-Site` and `Origin` checks |
 | Language | back office pages get `en` or `fr`: a `Switchyard\Ui\Locale\LocalePreferenceInterface` service (the user's choice) first, then the configured one, then the browser's |
@@ -86,6 +86,72 @@ behaviours with its own prefix. Clicks are delegated, so HTML a page inserts lat
 | `data-theme-choice` | the auto, light and dark buttons; the choice is kept in `localStorage` under `switchyard.theme` |
 | `data-palette-choice` | the palette buttons (`amber`, `cobalt`, `raspberry`, `teal`, `iris`, `slate`, in a `.sy-swatches` group); the choice is kept under `switchyard.palette` |
 | `data-contrast-choice` | the contrast buttons (`low`, `normal`, `high`); the choice is kept under `switchyard.contrast` |
+| `.sy-tr[data-href]` | a row that opens its item on a click (Ctrl, ⌘ or middle click: a new tab), unless a link, button or field inside it was clicked |
+| `data-show-for`, `data-show-value` | a block shown only while a select (its id) or a radio group (its name) holds one of the values (`a|b`); its fields are disabled while hidden |
+| `data-nav-toggle` | the menu button of a phone: opens and closes the sidebar its `aria-controls` names (hidden above 720 px); without the script the sidebar stays shown |
+| `data-refresh`, `data-refresh-region` | the live indicator drawn by `sy_live()` and the parts of the page it refreshes (see *Live pages*) |
+
+## Building blocks
+
+What the products kept writing inline or in their own stylesheet (UI audit of 2026-11-29), drawn in the
+catalog. Use them instead of a `style="…"`.
+
+| Class | For | Markup |
+| --- | --- | --- |
+| `.sy-split` (`.even`) | a main column and a narrower side one (halves with `.even`), stacked under 1100 px | `<div class="sy-split"><div>…panels…</div><div>…</div></div>` |
+| `.sy-pad` | a block inside a panel at the panel's padding | `<dl class="sy-kv sy-pad">` |
+| `.sy-ph .sub`, `.sy-ph .more` | a quiet line next to a panel title, a link to the rest | `<div class="sy-ph"><h2>Runs</h2><span class="sub">24 h</span><a class="more" href="…">all →</a></div>` |
+| `--kv-label` | the label width of a `.sy-kv` (130 px) | `<dl class="sy-kv" style="--kv-label: 180px">` |
+| `.sy-text-ok`, `-warn`, `-bad`, `-muted` | text in a tone | `<span class="sy-text-bad">3 failed</span>` |
+| `.sy-tr > .wrap`, `.sy-tr .clamp`, `.sy-tr > .span` | a cell that wraps, a text kept to 2 lines (give the whole text a `title`), a cell across the table | `<span role="cell" class="wrap">`, `<span class="clamp" title="…">…</span>`, `<div class="sy-tr"><span class="span">Nothing yet.</span></div>` |
+| `.sy-inline-form` | a form that is only a button | `<form class="sy-inline-form" method="post">` |
+| `.sy-tabs a[aria-current]`, `.sy-tabs .n` | tabs that are links, with a count (`.n.bad` for failures) | `<nav class="sy-tabs"><a href="…" aria-current="page">Alerts <span class="n">3</span></a></nav>` |
+| `.sy-product`, `.sy-product-mark` | a product's mark and name (drawn by switchyard-kit's `sy_product()`); `--mark` sets the size | — |
+| `.sy-bars`, `.sy-bars-axis` | bars of a series: `--max` on the container, `--v` and a tone class per bar; `.stack` bars hold `<i>` parts of `--p` % | `<div class="sy-bars" style="--max: 40"><span class="ok" style="--v: 12" title="12 at 14:00"></span>…</div>` |
+| `.sy-strip` | the last outcomes, oldest first | `<span class="sy-strip"><i class="ok"></i><i class="bad"></i></span>` |
+| `.sy-trail` | what happened, in order | `<ol class="sy-trail"><li><span class="sy-dot ok"></span><div><b>Sent</b><small>200 in 84 ms</small></div><time>14:02</time></li></ol>` |
+| `.sy-grid` | cards (panels) in as many columns as fit, their foot at the bottom | `<div class="sy-grid"><section class="sy-panel">…</section>…</div>` |
+| `.sy-stats.flush` (`--n`) | figures inside a panel, one column per figure | `<div class="sy-stats flush" style="--n: 3">` |
+| `.sy-feed-row.untimed` | a feed row without its time | — |
+| `.sy-clamp` | a text kept to 2 lines anywhere | `<span class="sy-clamp" title="…">…</span>` |
+| `.sy-method` (`.get` … `.delete`, `.solid`) | an HTTP method | `<span class="sy-method get">GET</span>` |
+| `.sy-tr.link[data-href]` | a row that opens its item; keep a real link in its first cell for the keyboard | `<div class="sy-tr link" role="row" data-href="/jobs/42">` |
+| `.sy-choices`, `input.sy-radio`, `input.sy-checkbox` | a choice among a few as labelled boxes; square inputs anywhere | `<div class="sy-choices"><label><input type="radio" name="o" checked> skip</label>…</div>` |
+
+## Live pages
+
+A page that refreshes itself shows `{{ sy_live() }}` as the first item of its header's `.sy-actions`, before
+the other buttons, the primary one last. There are two modes, the same in every product:
+
+| Mode | Every | For |
+| --- | --- | --- |
+| `standard` (default) | 5 s, with a bar that fills up to the next refresh | lists and dashboards |
+| `follow` | 1 s, with a pulsing dot | a page that follows something running (active runs, a run in progress) |
+
+The indicator shows loading, live, paused, failed (retried after 5, 10, 20 then 30 s) and lost connection,
+with the time of the last refresh; its button pauses, resumes or retries now. Nothing is fetched while the
+tab is hidden or while the previous refresh runs. The labels are in English or French, by the page's locale.
+
+```twig
+{{ sy_live() }}                                   {# standard: replaces each [data-refresh-region] from the page itself #}
+{{ sy_live('follow', {now: true, key: 'runs'}) }} {# loads at once, the pause kept under "runs" #}
+```
+
+Options: `url` (what to fetch, the page by default), `key` (where the pause is kept for the tab, the path by
+default), `paused` (start paused), `now` (load at once, for a page that only fills itself in the browser),
+`every` (seconds, for an exception) and `text` (labels to replace). Without JavaScript the indicator is
+hidden and the page static.
+
+By default each refresh fetches the page and replaces every `[data-refresh-region]` by the same region of
+the answer, matched by its value or its position. A page that renders its own data listens instead:
+
+```js
+document.addEventListener('sy:refresh', (event) => event.detail.wait(loadAndRender()));
+```
+
+The indicator follows the promise: resolved is live, rejected is failed, a network error is a lost
+connection. `sy:refreshed` follows each successful refresh; dispatch `sy:refresh-now` on the document to
+refresh at once, after an action.
 
 ## Palettes
 

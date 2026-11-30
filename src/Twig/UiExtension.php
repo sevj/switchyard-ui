@@ -7,7 +7,9 @@ namespace Switchyard\Ui\Twig;
 use Switchyard\Ui\Asset\AssetPackages;
 use Switchyard\Ui\Asset\AssetRoutes;
 use Switchyard\Ui\Form\FormGuard;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Twig\Environment;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
@@ -23,7 +25,39 @@ final class UiExtension extends AbstractExtension
     public const array ICONS = [
         'workflows', 'list', 'play-circle', 'chart', 'cpu', 'pulse', 'users', 'sliders', 'map', 'table', 'swap',
         'branch', 'clock', 'search', 'grid', 'play', 'pause', 'relaunch', 'x', 'check', 'alert', 'copy', 'key',
-        'lock', 'logout', 'chevron', 'external', 'code', 'filter',
+        'lock', 'logout', 'chevron', 'external', 'code', 'filter', 'menu',
+    ];
+
+    /** Seconds between two refreshes, by live mode. */
+    public const array LIVE_EVERY = ['standard' => 5, 'follow' => 1];
+
+    private const array LIVE_TEXT = [
+        'en' => [
+            'loading' => 'Loading…',
+            'live' => 'Live',
+            'paused' => 'Paused',
+            'error' => 'Refresh failed',
+            'offline' => 'Connection lost',
+            'retry_in' => 'retry in %seconds% s',
+            'last' => 'last %time%',
+            'updated' => 'Last refresh at %time%',
+            'pause' => 'Pause live updates',
+            'resume' => 'Resume live updates',
+            'retry' => 'Retry now',
+        ],
+        'fr' => [
+            'loading' => 'Chargement…',
+            'live' => 'En direct',
+            'paused' => 'En pause',
+            'error' => 'Échec',
+            'offline' => 'Connexion perdue',
+            'retry_in' => 'nouvel essai dans %seconds% s',
+            'last' => 'dernière réponse %time%',
+            'updated' => 'Dernier rafraîchissement à %time%',
+            'pause' => 'Mettre le direct en pause',
+            'resume' => 'Reprendre le direct',
+            'retry' => 'Réessayer maintenant',
+        ],
     ];
 
     public function __construct(
@@ -54,7 +88,44 @@ final class UiExtension extends AbstractExtension
             new TwigFunction('sy_sparkline', Format::sparkline(...)),
             new TwigFunction('sy_json', Format::json(...), ['is_safe' => ['html']]),
             new TwigFunction('sy_ago', static fn (int $milliseconds): array => Format::ago($milliseconds)),
+            new TwigFunction('sy_live', $this->live(...), ['is_safe' => ['html'], 'needs_environment' => true, 'needs_context' => true]),
         ];
+    }
+
+    /**
+     * The live indicator of a page header (catalogue "Live"): mode "standard" refreshes every 5 s, "follow"
+     * every second for a page that follows something running. Options: url (what to fetch, the page by
+     * default), key (where the pause is kept, the path by default), paused (start paused), now (load at
+     * once: a page that only fills itself in the browser), every (seconds) and text (labels to replace).
+     *
+     * @param array<string, mixed> $context
+     * @param array<string, mixed> $options
+     */
+    public function live(Environment $twig, array $context, string $mode = 'standard', array $options = []): string
+    {
+        if (!isset(self::LIVE_EVERY[$mode])) {
+            throw new \InvalidArgumentException(\sprintf('Unknown live mode "%s". Known modes: %s.', $mode, implode(', ', array_keys(self::LIVE_EVERY))));
+        }
+
+        $app = $context['app'] ?? null;
+        $request = \is_object($app) && method_exists($app, 'getRequest') ? $app->getRequest() : null;
+        $language = $request instanceof Request && str_starts_with($request->getLocale(), 'fr') ? 'fr' : 'en';
+
+        $every = $options['every'] ?? null;
+        $text = $options['text'] ?? [];
+        $url = $options['url'] ?? null;
+        $key = $options['key'] ?? null;
+
+        return $twig->render('@SwitchyardUi/_live.html.twig', [
+            'mode' => $mode,
+            'every' => is_numeric($every) ? max(1, (int) $every) : self::LIVE_EVERY[$mode],
+            'text' => array_replace(self::LIVE_TEXT[$language], \is_array($text) ? $text : []),
+            'url' => \is_string($url) ? $url : null,
+            'key' => \is_string($key) ? $key : null,
+            'paused' => (bool) ($options['paused'] ?? false),
+            'now' => (bool) ($options['now'] ?? false),
+            'zone' => date_default_timezone_get(),
+        ]);
     }
 
     public function asset(string $package, string $file): string

@@ -7,6 +7,49 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-11-30
+
+### Added (building blocks, UI audit of 2026-11-29)
+- Layout and text: `.sy-split` (main + side, `.even`), `.sy-pad`, `.sy-ph .sub` and `.sy-ph .more`, `.sy-text-ok/-warn/-bad/-muted`.
+- Tables: `.sy-tr > .wrap`, `.sy-tr .clamp` (2 lines), `.sy-tr > .span` (across the table), and rows that open
+  their item (`.sy-tr.link[data-href]`, followed by switchyard.js).
+- `.sy-inline-form`, link tabs with a count (`.sy-tabs a[aria-current]`, `.sy-tabs .n`), the product mark
+  (`.sy-product`, `.sy-product-mark`, `--mark`) so that switchyard-kit's `sy_product()` needs no inline style.
+- Series and steps: `.sy-bars` (and `.stack`, `.sy-bars-axis`), `.sy-strip`, `.sy-trail`, `.sy-method`.
+- Fields that depend on a choice: `data-show-for` + `data-show-value` show a block only for the chosen value(s).
+- Cards and figures: `.sy-grid`, `.sy-stats.flush` (`--n`), `.sy-feed-row.untimed`, `.sy-clamp`; a figure's value stays aligned when its label wraps, and a `.sy-panel.sy-col` no longer spaces its own parts.
+- Choices: `.sy-choices` (labelled radios and checkboxes), square `input.sy-radio` and `input.sy-checkbox`.
+
+### Changed
+- Readable light theme (UI audit of 2026-11-29): `--sy-faint` and `--sy-muted` pass WCAG AA on every
+  background, links and accent text use the darker `--sy-link` (the palette's soft accent in light),
+  fields have a visible edge (`--sy-field-bg`, `--sy-field-line`), the current sidebar item stands out,
+  and the soft contrast mode keeps labels at AA. In dark, a failing row is tinted enough to be seen.
+- One tone vocabulary: `critical` is `bad` (badges, rows, check rows), `.sy-tr.warning` is `.sy-tr.warn`,
+  every dot follows its tone (`--sy-warn` for warning, dim when it has none), info and off badges are
+  written in `--sy-muted`, and `.sy-notice.ok` exists.
+- What the catalog asked and the stylesheet had lost: figures in tabular numbers, buttons that never wrap,
+  form actions that do, notices aligned on their first line, a 130 px key/value label (`--kv-label` to
+  change it), segments that wrap, disabled and `aria-disabled` buttons that stay readable, disabled and
+  read-only fields.
+- Flat style: dialogs, tooltips and menus lose their drop shadow.
+- On a phone, a health check row puts its detail under its name.
+- On a phone (720 px and less), the sidebar becomes a menu that `[data-nav-toggle]` opens (`menu` icon), the
+  top bar keeps one row (suite search as an icon, avatar without the name, `.sy-launch-label`,
+  `.sy-bar-name` and the brand's `span` hidden) and the environment pill (`.sy-env`) leaves the page header.
+  The page sets `data-js` on `<html>` first, so a page without the script keeps its sidebar.
+- The live indicator tells the time of the last refresh in the server's zone, like the rest of the page
+  (`data-refresh-zone`), instead of the browser's.
+
+### Added
+- `sy_live(mode, options)`: one live indicator for every product, first in the page header's actions.
+  Modes `standard` (5 s, a bar that fills up to the next refresh) and `follow` (1 s, a pulsing dot); states
+  loading, live, paused, failed (retried after 5, 10, 20 then 30 s) and lost connection, with the time of the
+  last refresh; a button that pauses, resumes or retries. Labels in English and French.
+- `switchyard.js` runs it: no refresh while the tab is hidden or the previous one runs, the pause kept for the
+  tab, `[data-refresh-region]` replaced from the page by default, or the page's own loading through the
+  `sy:refresh` event (`event.detail.wait(promise)`); `sy:refreshed` and `sy:refresh-now` around it.
+
 ## [1.3.0] - 2026-11-28
 
 ### Added

@@ -554,3 +554,242 @@ if (suiteTrigger && typeof HTMLDialogElement === 'function') {
     });
   }
 }
+
+// Live refresh (catalogue "Live"): sy_live() draws a .sy-live[data-refresh] indicator in the page header.
+// data-refresh is the mode ("standard" every 5 s with a bar that fills up to the next refresh, "follow" every
+// second with a pulsing dot); data-refresh-every overrides the seconds. Each refresh dispatches a cancelable
+// "sy:refresh" event: a page that renders its own data calls event.detail.wait(promise) and the indicator
+// follows that promise (preventDefault() alone: nothing to load this time). Otherwise every [data-refresh-region] of the page is replaced by the same region of
+// data-refresh-url (the page itself by default), matched by its value or its position. After a refresh,
+// "sy:refreshed" is dispatched; dispatch "sy:refresh-now" on the document to refresh at once (after an
+// action). Times are told in data-refresh-zone, the server's zone (the browser's when absent). No refresh while the tab is hidden or the previous one is running; failures are retried after
+// 5, 10, 20 then 30 s. The pause is kept for the tab (sessionStorage) under data-refresh-key or the path.
+const session = {
+  get(key) { try { return sessionStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { sessionStorage.setItem(key, value); } catch {} },
+};
+
+for (const root of document.querySelectorAll('.sy-live[data-refresh]')) {
+  let text = {};
+  try { text = JSON.parse(root.dataset.refreshText || '{}'); } catch {}
+  const follow = root.dataset.refresh === 'follow';
+  const every = Math.max(1, Number(root.dataset.refreshEvery) || (follow ? 1 : 5)) * 1000;
+  const key = `switchyard.live.${root.dataset.refreshKey || location.pathname}`;
+  const chip = root.querySelector('.sy-live-chip');
+  const label = root.querySelector('[data-refresh-label]');
+  const time = root.querySelector('[data-refresh-time]');
+  const bar = root.querySelector('.sy-live-bar');
+  const toggle = root.querySelector('[data-refresh-toggle]');
+  const status = root.querySelector('[data-refresh-status]');
+  const lang = document.documentElement.lang || undefined;
+  // The page's times are the server's: the last refresh is told in the same zone, not the browser's.
+  const zone = root.dataset.refreshZone || undefined;
+  const clock = (date) => {
+    try { return date.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: zone }); } catch { return date.toLocaleTimeString(lang, { hour12: false }); }
+  };
+  const kept = session.get(key);
+  let paused = kept === 'paused' || (kept === null && root.hasAttribute('data-refresh-paused'));
+  let state = root.dataset.state;
+  let last = root.hasAttribute('data-refresh-now') ? null : new Date();
+  let timer = null;
+  let ticker = null;
+  let busy = false;
+  let failures = 0;
+  let retryAt = 0;
+
+  const gauge = (ms) => {
+    if (!bar) return;
+    bar.style.transition = 'none';
+    bar.style.width = '0';
+    if (ms <= 0) return;
+    void bar.offsetWidth;
+    bar.style.transition = `width ${ms}ms linear`;
+    bar.style.width = '100%';
+  };
+
+  const show = (next) => {
+    const changed = next !== state;
+    state = next;
+    root.dataset.state = next;
+    if (label) label.textContent = text[next] ?? next;
+    let detail = last ? clock(last) : '';
+    if (next === 'error') detail = (text.retry_in ?? '%seconds%').replace('%seconds%', String(Math.max(1, Math.ceil((retryAt - Date.now()) / 1000))));
+    else if (next === 'offline') detail = last ? (text.last ?? '%time%').replace('%time%', clock(last)) : '';
+    if (time) time.textContent = detail ? ` ${detail}` : '';
+    if (chip) chip.title = last ? (text.updated ?? '%time%').replace('%time%', clock(last)) : '';
+    const action = next === 'paused' ? text.resume : (next === 'error' || next === 'offline') ? text.retry : text.pause;
+    if (toggle && action) { toggle.setAttribute('aria-label', action); toggle.title = action; }
+    if (changed && status && next !== 'loading') status.textContent = text[next] ?? '';
+    if (next === 'error' && !ticker) ticker = setInterval(() => show('error'), 1000);
+    if (next !== 'error' && ticker) { clearInterval(ticker); ticker = null; }
+  };
+
+  const schedule = (ms) => {
+    clearTimeout(timer);
+    timer = setTimeout(run, ms);
+    gauge(state === 'live' || state === 'error' ? ms : 0);
+  };
+
+  const regions = async () => {
+    const url = new URL(root.dataset.refreshUrl || location.href, location.href);
+    const response = await fetch(url, { headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin', cache: 'no-store' });
+    // A redirect elsewhere (the login page once the session has expired) is a failure, not a page to show.
+    if (!response.ok || (response.redirected && new URL(response.url).pathname !== url.pathname)) throw new Error(`refresh ${response.status}`);
+    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const named = (list) => new Map([...list].map((region, index) => [region.dataset.refreshRegion || String(index), region]));
+    const fresh = named(page.querySelectorAll('[data-refresh-region]'));
+    for (const [name, region] of named(document.querySelectorAll('[data-refresh-region]'))) {
+      const replacement = fresh.get(name);
+      if (replacement) region.replaceChildren(...replacement.childNodes);
+    }
+  };
+
+  const load = () => {
+    const waits = [];
+    const event = new CustomEvent('sy:refresh', { bubbles: true, cancelable: true, detail: { wait: (promise) => { waits.push(promise); } } });
+    root.dispatchEvent(event);
+    if (waits.length) return Promise.all(waits);
+    return event.defaultPrevented ? Promise.resolve() : regions();
+  };
+
+  async function run() {
+    clearTimeout(timer);
+    timer = null;
+    // A page removes the indicator once nothing will change anymore (a finished run): refreshing stops.
+    if (!root.isConnected) { gauge(0); return; }
+    if (paused || busy || document.hidden) return;
+    busy = true;
+    let outcome = 'live';
+    try {
+      await load();
+    } catch (error) {
+      outcome = navigator.onLine === false || error instanceof TypeError ? 'offline' : 'error';
+    }
+    busy = false;
+    if (paused) return;
+    if (outcome === 'live') {
+      failures = 0;
+      last = new Date();
+      show('live');
+      root.dispatchEvent(new CustomEvent('sy:refreshed', { bubbles: true }));
+      schedule(every);
+    } else {
+      failures += 1;
+      const wait = Math.min(30000, 5000 * 2 ** (failures - 1));
+      retryAt = Date.now() + wait;
+      show(outcome);
+      schedule(wait);
+    }
+  }
+
+  toggle?.addEventListener('click', () => {
+    if (state === 'live' || state === 'loading') {
+      paused = true;
+      clearTimeout(timer);
+      session.set(key, 'paused');
+      show('paused');
+      gauge(0);
+    } else {
+      paused = false;
+      failures = 0;
+      session.set(key, 'live');
+      if (state === 'paused') show(last ? 'live' : 'loading');
+      run();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { clearTimeout(timer); gauge(0); } else if (!paused) run();
+  });
+  document.addEventListener('sy:refresh-now', () => { if (!paused) run(); });
+
+  // A page that only fills itself in the browser, opened paused, still loads once so it is not empty.
+  const once = async () => {
+    try {
+      await load();
+      last = new Date();
+      root.dispatchEvent(new CustomEvent('sy:refreshed', { bubbles: true }));
+    } catch {}
+    if (paused) show('paused');
+  };
+
+  root.hidden = false;
+  // Let the page's own scripts listen to "sy:refresh" before the first load.
+  const soon = (callback) => {
+    const start = () => setTimeout(callback, 0);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+    else start();
+  };
+  if (paused) {
+    show('paused');
+    if (!last) soon(once);
+  } else if (last) {
+    show('live');
+    schedule(every);
+  } else {
+    show('loading');
+    soon(run);
+  }
+}
+
+// Menu on a phone: [data-nav-toggle] (aria-controls = the sidebar's id) opens and closes the sidebar under
+// the bar; Escape closes it. Wider screens never see the toggle, and without the script the sidebar stays.
+for (const toggle of document.querySelectorAll('[data-nav-toggle]')) {
+  const side = document.getElementById(toggle.getAttribute('aria-controls') || '');
+  if (!side) continue;
+  const set = (open) => {
+    side.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.addEventListener('click', () => {
+    const open = !side.classList.contains('open');
+    set(open);
+    if (open) (side.querySelector('.sy-nav.on') ?? side.querySelector('.sy-nav'))?.focus();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && side.classList.contains('open')) { set(false); toggle.focus(); }
+  });
+}
+
+// Rows that open their item: a .sy-tr with data-href goes there on a click (Ctrl, ⌘ or a middle click: a new
+// tab) or on Enter, unless the click was on a link, a button or a field inside the row. Delegated, so rows a
+// live refresh inserts work too.
+const rowTarget = (event) => {
+  const row = event.target.closest?.('.sy-tr[data-href]');
+  if (!row || event.target.closest('a, button, input, select, textarea, label, summary, form')) return null;
+  return row;
+};
+document.addEventListener('click', (event) => {
+  const row = rowTarget(event);
+  if (!row || (window.getSelection?.()?.toString() ?? '') !== '') return;
+  if (event.ctrlKey || event.metaKey) window.open(row.dataset.href, '_blank', 'noopener');
+  else location.assign(row.dataset.href);
+});
+document.addEventListener('auxclick', (event) => {
+  const row = event.button === 1 ? rowTarget(event) : null;
+  if (row) window.open(row.dataset.href, '_blank', 'noopener');
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && event.target instanceof Element && event.target.matches('.sy-tr[data-href]')) location.assign(event.target.dataset.href);
+});
+
+// Fields that depend on a choice: an element with data-show-for (the id of a select or of a radio group's
+// name) and data-show-value is shown only while that choice holds the value; its fields are disabled while
+// hidden, so a hidden block is never sent. Without the script, every block shows.
+const dependents = [...document.querySelectorAll('[data-show-for]')];
+const syncDependents = () => {
+  for (const block of dependents) {
+    const by = block.dataset.showFor;
+    const select = document.getElementById(by);
+    const value = select instanceof HTMLSelectElement ? select.value : document.querySelector(`input[name="${CSS.escape(by)}"]:checked`)?.value;
+    const shown = (block.dataset.showValue ?? '').split('|').includes(value ?? '');
+    block.hidden = !shown;
+    for (const field of block.querySelectorAll('input, select, textarea')) field.disabled = !shown;
+  }
+};
+if (dependents.length) {
+  document.addEventListener('change', (event) => {
+    if (event.target instanceof Element && event.target.matches('select, input[type=radio]')) syncDependents();
+  });
+  syncDependents();
+}
