@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Fixed
+- The sparkline of a figure tile (`.sy-kpi svg`) is 28 px high and as wide as the tile, as the catalogue
+  draws it; it used to stretch to the browser's default 150 px unless the template gave the `<svg>` a
+  `width` and a `height`. Templates that give them keep working.
+
 ## [1.4.0] - 2026-11-30
 
 ### Added (building blocks, UI audit of 2026-11-29)
