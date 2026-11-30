@@ -1,0 +1,21 @@
+# Local tooling: docker compose run --rm php composer install, then composer qa.
+# The clone is copied into the src volume before each command (docker/php/sync.sh); vendor/ and the
+# caches live in volumes. Nothing runs on the Windows bind mount.
+services:
+  php:
+    build: docker/php
+    volumes:
+      - .:/src:ro
+      - src:/app
+      - vendor:/app/vendor
+      - cache:/cache
+      - composer-cache:/tmp/composer
+    environment:
+      TMPDIR: /cache/tmp
+    cpus: 2
+
+volumes:
+  src:
+  vendor:
+  cache:
+  composer-cache:
