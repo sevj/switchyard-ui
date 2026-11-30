@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-01
+
 ### Added
 - A component gallery for developers, `docs/components.html`: every `sy-*` class, token, icon and script
   behaviour, drawn with the package's own stylesheet and script, with the theme, palette and contrast
