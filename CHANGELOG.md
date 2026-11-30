@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-11-30
+
 ### Added (building blocks, UI audit of 2026-11-29)
 - Layout and text: `.sy-split` (main + side, `.even`), `.sy-pad`, `.sy-ph .sub` and `.sy-ph .more`, `.sy-text-ok/-warn/-bad/-muted`.
 - Tables: `.sy-tr > .wrap`, `.sy-tr .clamp` (2 lines), `.sy-tr > .span` (across the table), and rows that open
