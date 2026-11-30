@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Fixed
+- A disabled danger button (`.sy-btn.dng`, `.sy-btn.dng.solid`, through `disabled` or `aria-disabled="true"`)
+  looks disabled, like the others; it kept its red, so the strong confirmation's button seemed ready before
+  its box was ticked, in the suite's dialog and on a page with `data-ack-target`.
+
 ## [1.4.0] - 2026-11-30
 
 ### Added (building blocks, UI audit of 2026-11-29)
