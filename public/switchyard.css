@@ -239,7 +239,7 @@ pre.sy-code.md b{color:var(--sy-text);font-weight:600}
 .sy-env{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;background:var(--sy-raise);border:1px solid var(--sy-line-strong);font:12px var(--sy-mono)}
 .sy-btn.dng.solid{background:var(--sy-bad);border-color:var(--sy-bad);color:var(--sy-on-accent);font-weight:600}
 .sy-btn.ghost{background:transparent;border-color:transparent}
-.sy-btn:disabled,.sy-btn[aria-disabled=true],.sy-btn.pri:disabled,.sy-btn.pri[aria-disabled=true]{background:var(--sy-raise);border-color:var(--sy-line);color:var(--sy-faint);font-weight:500;cursor:not-allowed;pointer-events:none}
+.sy-btn:disabled,.sy-btn[aria-disabled=true],.sy-btn.pri:disabled,.sy-btn.pri[aria-disabled=true],.sy-btn.dng:disabled,.sy-btn.dng[aria-disabled=true],.sy-btn.dng.solid:disabled,.sy-btn.dng.solid[aria-disabled=true]{background:var(--sy-raise);border-color:var(--sy-line);color:var(--sy-faint);font-weight:500;cursor:not-allowed;pointer-events:none}
 .sy-badge{display:inline-flex;align-items:center;gap:6px;font:600 10px var(--sy-mono);padding:2px 6px;letter-spacing:.02em;white-space:nowrap;background:var(--sy-tint-neutral);color:var(--sy-neutral)}
 .sy-badge.lg{font-size:12px;padding:4px 8px}
 .ok{--tone:var(--sy-ok);--tint:var(--sy-tint-ok)}

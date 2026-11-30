@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - The sparkline of a figure tile (`.sy-kpi svg`) is 28 px high and as wide as the tile, as the catalogue
   draws it; it used to stretch to the browser's default 150 px unless the template gave the `<svg>` a
   `width` and a `height`. Templates that give them keep working.
+- A disabled danger button (`.sy-btn.dng`, `.sy-btn.dng.solid`, through `disabled` or `aria-disabled="true"`)
+  looks disabled, like the others; it kept its red, so the strong confirmation's button seemed ready before
+  its box was ticked, in the suite's dialog and on a page with `data-ack-target`.
 
 ## [1.4.0] - 2026-11-30
 
