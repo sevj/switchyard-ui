@@ -5,7 +5,7 @@ services:
   php:
     build: docker/php
     volumes:
-      - .:/src:ro
+      - .:/src
       - src:/app
       - vendor:/app/vendor
       - cache:/cache

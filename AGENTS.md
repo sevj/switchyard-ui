@@ -19,30 +19,14 @@ Design: `docs/design/ui-catalog.html` in the switchyard repository (`../switchya
 
 ## Running things
 
-PHP is not installed on the host: everything runs in Docker. `vendor/` and the caches (test kernel, PHPStan, php-cs-fixer) live in Docker volumes, never on the Windows bind mount: it is slow, and it makes Symfony's glob discovery skip classes in kernel tests (false "Cannot autowire" failures). Containers are capped at 2 CPUs.
-
-The repository has no `compose.yaml`. Build the PHP image once (no extension beyond PHP's defaults):
+PHP is not installed on the host: everything runs in Docker. The clone is mounted at `/src` and copied into a Docker volume before each command (`docker/php/sync.sh`): a Windows bind mount is slow, and it makes Symfony's glob discovery skip classes in kernel tests (false "Cannot autowire" failures). `vendor/` and the caches live in volumes too. Containers are capped at 2 CPUs.
 
 ```
-docker build -t switchyard-ui-php84 - <<'EOF'
-FROM php:8.4-cli-alpine
-RUN apk add --no-cache git unzip
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
-ENV COMPOSER_HOME=/tmp/composer
-EOF
+docker compose run --rm php composer install
+docker compose run --rm php composer qa        # cs, stan, test
+docker compose run --rm php composer test      # PHPUnit only
+docker compose run --rm php sh -c 'composer cs-fix && cp -a src tests /src/'   # fixes the copy, then copies it back
 ```
-
-Then copy the sources into a volume and run the QA there, never on a bind mount of the clone:
-
-```
-docker run --rm --cpus 2 -v "$PWD:/src:ro" -v switchyard-ui_src:/app -v switchyard-ui_vendor:/app/vendor \
-  -v composer-cache:/tmp/composer -w /app switchyard-ui-php84 sh -c \
-  'find /app -mindepth 1 -maxdepth 1 ! -name vendor -exec rm -rf {} + ; cp -a /src/. /app/ && rm -rf /app/.git && composer install -q && composer qa'
-```
-
-The repository has no `.gitattributes` yet: a Windows clone with `core.autocrlf=true` has CRLF line endings, and php-cs-fixer then reports every file. Clone with `git -c core.autocrlf=input clone …` (or set it in the clone before checking out).
-
-`composer qa` runs php-cs-fixer (dry run), PHPStan and PHPUnit; `composer test` and `composer cs-fix` exist too (`cs-fix` changes the copy in the volume: apply the diff it prints to the clone).
 
 - Read the exit code of the command itself (`composer qa; echo $?`), never through a pipe.
 - To see a page, drive headless Edge over CDP as `../tollbooth/scripts/browse.ts` does, on this repository's own port (9484). Never open a visible browser window.
