@@ -52,6 +52,7 @@ docker compose run --rm php sh -c 'composer cs-fix && cp -a src tests /src/'   #
   | `Locale` | `LocaleListener` and `LocalePreferenceInterface` (tag `switchyard_ui.locale_preference`): back office pages in `en` or `fr` |
 - Decisions that shape the code:
   - A component is drawn and validated in the catalogue (`ui-catalog.html`) before it lands here, with the markup the README documents.
+  - Once here, it also goes into `docs/components.html`, the developers' gallery drawn with the real `public/` files (`node docs/serve.mjs`, port 9485); `ComponentGalleryTest` fails when a `sy-*` class or an icon is missing from it.
   - Products append their own rules to `@layer switchyard`, so specificity decides as in one stylesheet.
   - Status colours never follow the palette: tones and `--sy-ok`, `--sy-warn`, `--sy-bad`, `--sy-violet`, `--sy-amber`; `--sy-accent` marks the product (links, focus, primary button, selected tab, charts).
   - The script owns its `data-*` attributes; a product names its own behaviours with its own prefix.

@@ -191,3 +191,16 @@ configuration. What is marked `@internal` is not.
 composer install
 composer qa             # php-cs-fixer, PHPStan level max, PHPUnit
 ```
+
+### Component gallery
+
+`docs/components.html` shows every class, token, icon and script behaviour of this package, drawn with the
+package's own `public/` files, each block with its markup as a template writes it, ready to copy. Serve the
+repository root (a browser does not load the icon sprite from `file://`), with Node and no dependency:
+
+```
+node docs/serve.mjs     # http://localhost:9485/docs/components.html
+```
+
+A test fails when a `sy-*` class of the stylesheet or an icon is missing from the gallery: add the new
+building block there with the change that brings it.

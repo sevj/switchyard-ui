@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Added
+- A component gallery for developers, `docs/components.html`: every `sy-*` class, token, icon and script
+  behaviour, drawn with the package's own stylesheet and script, with the theme, palette and contrast
+  choices, and each block's markup as a template writes it (icons as `sy_icon()`), ready to copy. Serve the
+  repository root with `node docs/serve.mjs` and open http://localhost:9485/docs/components.html. A test
+  keeps it complete: it fails when a class of the stylesheet or an icon is missing from the gallery.
+
 ## [1.4.0] - 2026-11-30
 
 ### Added (building blocks, UI audit of 2026-11-29)
