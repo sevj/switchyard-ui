@@ -7,16 +7,18 @@ const storage = {
 
 // Page filter: rows with data-search-text are dimmed when they do not match every typed term.
 // "/" focuses it; Ctrl K (or ⌘ K) too, as long as the page has no suite-wide search.
+// The rows are looked up on each pass, and again after a live refresh, which replaces them.
 const search = document.querySelector('[data-search]');
 if (search) {
-  const rows = [...document.querySelectorAll('[data-search-text]')];
-  search.addEventListener('input', () => {
+  const filter = () => {
     const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    for (const row of rows) {
-      const text = row.dataset.searchText;
+    for (const row of document.querySelectorAll('[data-search-text]')) {
+      const text = row.dataset.searchText.toLowerCase();
       row.classList.toggle('dim', terms.length > 0 && !terms.every((term) => text.includes(term)));
     }
-  });
+  };
+  search.addEventListener('input', filter);
+  document.addEventListener('sy:refreshed', filter);
   document.addEventListener('keydown', (event) => {
     const typing = event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]');
     const suite = document.querySelector('[data-suite-search]');
