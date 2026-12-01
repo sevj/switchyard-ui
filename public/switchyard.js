@@ -564,7 +564,7 @@ if (suiteTrigger && typeof HTMLDialogElement === 'function') {
 // follows that promise (preventDefault() alone: nothing to load this time). Otherwise every [data-refresh-region] of the page is replaced by the same region of
 // data-refresh-url (the page itself by default), matched by its value or its position. After a refresh,
 // "sy:refreshed" is dispatched; dispatch "sy:refresh-now" on the document to refresh at once (after an
-// action). Times are told in data-refresh-zone, the server's zone (the browser's when absent). No refresh while the tab is hidden or the previous one is running; failures are retried after
+// action). A <details data-refresh-keep="key"> keeps the user's open or closed state across refreshes. Times are told in data-refresh-zone, the server's zone (the browser's when absent). No refresh while the tab is hidden or the previous one is running; failures are retried after
 // 5, 10, 20 then 30 s. The pause is kept for the tab (sessionStorage) under data-refresh-key or the path.
 const session = {
   get(key) { try { return sessionStorage.getItem(key); } catch { return null; } },
@@ -640,9 +640,15 @@ for (const root of document.querySelectorAll('.sy-live[data-refresh]')) {
     const page = new DOMParser().parseFromString(await response.text(), 'text/html');
     const named = (list) => new Map([...list].map((region, index) => [region.dataset.refreshRegion || String(index), region]));
     const fresh = named(page.querySelectorAll('[data-refresh-region]'));
+    // A group the user unfolded stays unfolded, and one they folded stays folded.
+    const kept = new Map([...document.querySelectorAll('details[data-refresh-keep]')].map((details) => [details.dataset.refreshKeep, details.open]));
     for (const [name, region] of named(document.querySelectorAll('[data-refresh-region]'))) {
       const replacement = fresh.get(name);
       if (replacement) region.replaceChildren(...replacement.childNodes);
+    }
+    for (const details of document.querySelectorAll('details[data-refresh-keep]')) {
+      const open = kept.get(details.dataset.refreshKeep);
+      if (open !== undefined) details.open = open;
     }
   };
 

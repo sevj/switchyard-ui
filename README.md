@@ -20,8 +20,8 @@ Requires PHP 8.4 and Symfony 7.4 or 8.x. MIT licence.
 | Icons | `public/icons.svg`, drawn with `sy_icon(name, size)` |
 | Head | `@SwitchyardUi/_head.html.twig`: theme bootstrap, stylesheet and script |
 | Asset route | `switchyard_ui_asset`, at `{prefix}/assets/{package}/{file}`, versioned by content hash: import the route type `switchyard_ui` under the product's prefix, or call `Switchyard\Ui\Asset\AssetRoutes::add($routes, $prefix)` from a route loader |
-| Twig filters | `sy_number`, `sy_percent`, `sy_compact`, `sy_signed`, `sy_change`, `sy_truncate` |
-| Twig functions | `sy_asset(package, file)`, `sy_icon(name, size)`, `sy_token(action, subject)`, `sy_sparkline`, `sy_json`, `sy_ago`, `sy_live(mode, options)` |
+| Twig filters | `sy_number`, `sy_percent`, `sy_compact`, `sy_signed`, `sy_change`, `sy_truncate`, `sy_tone` |
+| Twig functions | `sy_asset(package, file)`, `sy_icon(name, size)`, `sy_token(action, subject)`, `sy_sparkline`, `sy_json`, `sy_ago`, `sy_live(mode, options)`, `sy_section(section)`, `sy_tone(tone)` |
 | PHP formatting | `Switchyard\Ui\Twig\Format`: the filters' number, percent and duration formatting, for text a product builds in PHP (a summary card) |
 | Signed forms | `Switchyard\Ui\Form\FormGuard`: HMAC of action and subject with `kernel.secret`, plus `Sec-Fetch-Site` and `Origin` checks |
 | Language | back office pages get `en` or `fr`: a `Switchyard\Ui\Locale\LocalePreferenceInterface` service (the user's choice) first, then the configured one, then the browser's |
@@ -90,6 +90,7 @@ behaviours with its own prefix. Clicks are delegated, so HTML a page inserts lat
 | `data-show-for`, `data-show-value` | a block shown only while a select (its id) or a radio group (its name) holds one of the values (`a|b`); its fields are disabled while hidden |
 | `data-nav-toggle` | the menu button of a phone: opens and closes the sidebar its `aria-controls` names (hidden above 720 px); without the script the sidebar stays shown |
 | `data-refresh`, `data-refresh-region` | the live indicator drawn by `sy_live()` and the parts of the page it refreshes (see *Live pages*) |
+| `data-refresh-keep` | on a `<details>` inside a refreshed region: its key, so the group the user unfolded or folded stays so after a refresh |
 
 ## Building blocks
 
@@ -152,6 +153,29 @@ document.addEventListener('sy:refresh', (event) => event.detail.wait(loadAndRend
 The indicator follows the promise: resolved is live, rejected is failed, a network error is a lost
 connection. `sy:refreshed` follows each successful refresh; dispatch `sy:refresh-now` on the document to
 refresh at once, after an action.
+
+A refresh replaces the regions, and with them which groups are unfolded. Give each `<details>` a stable key
+and the user's choice survives: `<details data-refresh-keep="fluxx:run:412">`. A group the server renders
+open stays open until the user folds it.
+
+## Object sections
+
+A product shows its part of another product's object page as data, never as HTML: switchyard-contracts'
+`ObjectSection` (Signalbox's partner calls on a Fluxx run). The object's page draws it with the suite's
+components:
+
+```twig
+{% for section in sections %}{{ sy_section(section) }}{% endfor %}
+```
+
+The cards go side by side (`.sy-grid` of `.sy-panel`), each with its figures (`.sy-stats.flush`) and its
+series (`.sy-bars`, the highlighted part of each point stacked in the warning tone, `.sy-bars-axis` under it);
+then the table (`.sy-table`, the first column the widest, numeric columns right-aligned, a row's tone as its
+tint, a cell's tone as its text colour) and the section's link in the foot. Anything of the same shape works,
+arrays included, so this package does not depend on the contracts.
+
+`sy_tone(tone)` turns a tone another product handed over (a backed enum such as the contracts' `Tone`, or its
+string value) into its class name: `neutral`, `ok`, `running`, `warning`, `bad`; `neutral` when there is none.
 
 ## Palettes
 
