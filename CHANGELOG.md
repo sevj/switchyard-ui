@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-01
+
 ### Added
 - `.sy-notice.waiting`: a notice in the waiting tone, for something that waits on purpose and will go on by itself
   (a reception or a step held until a time), next to `ok`, `warning` and `bad`.
