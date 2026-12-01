@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-01
+
 ### Fixed
 - The page filter keeps working on a live page: the rows a live refresh puts in place are filtered by what is
   typed, like the ones they replace (the filter used to hold only the rows of the first load).
