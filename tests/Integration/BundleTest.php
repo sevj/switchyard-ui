@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Switchyard\Ui\Asset\AssetPackages;
 use Switchyard\Ui\SwitchyardUiBundle;
+use Switchyard\Ui\Tests\Fixtures\Tone;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\TwigBundle\TwigBundle;
@@ -140,6 +141,56 @@ final class BundleTest extends TestCase
 
         $this->expectException(\Twig\Error\RuntimeError::class);
         $twig->createTemplate("{{ sy_live('fast') }}")->render();
+    }
+
+    #[Test]
+    public function anObjectSectionIsDrawnWithTheSuiteComponents(): void
+    {
+        $container = $this->kernel()->getContainer()->get('test.service_container');
+        self::assertInstanceOf(ContainerInterface::class, $container);
+        $twig = $container->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+
+        $section = [
+            'title' => 'Partner calls',
+            'cards' => [[
+                'title' => 'hubspot',
+                'subtitle' => 'api.hubapi.com',
+                'facts' => [['label' => 'Calls', 'value' => '952'], ['label' => 'Held', 'value' => '12', 'tone' => Tone::Warning]],
+                'series' => ['values' => [0, 20, 40], 'highlighted' => [0, 0, 10], 'from' => '10:02', 'to' => 'now'],
+            ]],
+            'table' => [
+                'columns' => [['label' => 'Step'], ['label' => 'Calls', 'numeric' => true]],
+                'rows' => [
+                    ['cells' => [['text' => 'hubspot_company_write'], ['text' => '418', 'url' => '/sends?step=1']]],
+                    ['cells' => [['text' => 'hubspot_marche_submit'], ['text' => '3', 'tone' => 'bad']], 'tone' => Tone::Bad],
+                ],
+            ],
+            'url' => '/sends?work=1',
+            'urlLabel' => 'All 1 166 sends',
+        ];
+        $html = $twig->createTemplate('{{ sy_section(section) }}')->render(['section' => $section]);
+
+        self::assertStringContainsString('<div class="sy-ph"><h2>hubspot</h2><span class="sub">api.hubapi.com</span></div>', $html);
+        self::assertStringContainsString('<div class="sy-stats flush" style="--n: 2">', $html);
+        self::assertStringContainsString('<div class="v warning">12</div>', $html);
+        self::assertStringContainsString('<div class="sy-bars" style="--max: 40" aria-hidden="true"><span class="neutral" style="--v: 0" title="0"></span><span class="neutral" style="--v: 20" title="20"></span><span class="stack" style="--v: 40" title="40"><i class="neutral" style="--p: 75"></i><i class="warning" style="--p: 25"></i></span></div>', $html);
+        self::assertStringContainsString('<div class="sy-bars-axis"><span>10:02</span><span></span><span>now</span></div>', $html);
+        self::assertStringContainsString('style="--cols: minmax(220px, 2fr) minmax(96px, auto); --min: 0"', $html);
+        self::assertStringContainsString('<a href="/sends?step=1">418</a>', $html);
+        self::assertStringContainsString('<div class="sy-tr bad" role="row">', $html);
+        self::assertStringContainsString('<span class="sy-text-bad">3</span>', $html);
+        self::assertStringContainsString('<a href="/sends?work=1">All 1 166 sends →</a>', $html);
+        self::assertSame('', $twig->createTemplate('{{ sy_section(null) }}')->render());
+    }
+
+    #[Test]
+    public function aToneBecomesItsClass(): void
+    {
+        self::assertSame('warning', \Switchyard\Ui\Twig\UiExtension::tone(Tone::Warning));
+        self::assertSame('bad', \Switchyard\Ui\Twig\UiExtension::tone('bad'));
+        self::assertSame('neutral', \Switchyard\Ui\Twig\UiExtension::tone(null));
+        self::assertSame('neutral', \Switchyard\Ui\Twig\UiExtension::tone('" onmouseover="x'));
     }
 
     #[Test]

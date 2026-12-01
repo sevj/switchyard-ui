@@ -1,0 +1,58 @@
+{# Another product's section on an object page: a switchyard-contracts ObjectSection, or anything of the same
+   shape (arrays included). Drawn with sy_section(section); see the README, "Object sections". #}
+{% set cards = section.cards ?? [] %}
+{% set table = section.table ?? null %}
+{% set url = section.url ?? null %}
+{% if cards is not empty %}
+<div class="sy-grid">
+{% for card in cards %}
+<section class="sy-panel">
+<div class="sy-ph"><h2>{{ card.title }}</h2>{% if card.subtitle ?? null %}<span class="sub">{{ card.subtitle }}</span>{% endif %}</div>
+{% if (card.facts ?? []) is not empty %}
+<div class="sy-stats flush" style="--n: {{ card.facts|length }}">
+{% for fact in card.facts %}<div class="sy-stat"><div class="sy-th">{{ fact.label }}</div><div class="v {{ sy_tone(fact.tone ?? null) }}">{{ fact.value }}</div></div>{% endfor %}
+</div>
+{% endif %}
+{% set series = card.series ?? null %}
+{% if series and series.values is not empty %}
+{% set highlighted = series.highlighted ?? [] %}
+<div class="sy-pad">
+<div class="sy-bars" style="--max: {{ max(series.values|merge([1])) }}" aria-hidden="true">
+{%- for value in series.values -%}
+{%- set part = highlighted[loop.index0] ?? 0 -%}
+{%- if part > 0 -%}
+<span class="stack" style="--v: {{ value }}" title="{{ value }}"><i class="neutral" style="--p: {{ (value - part) / value * 100 }}"></i><i class="warning" style="--p: {{ part / value * 100 }}"></i></span>
+{%- else -%}
+<span class="neutral" style="--v: {{ value }}" title="{{ value }}"></span>
+{%- endif -%}
+{%- endfor -%}
+</div>
+{% if series.from ?? null or series.caption ?? null or series.to ?? null %}<div class="sy-bars-axis"><span>{{ series.from ?? '' }}</span><span>{{ series.caption ?? '' }}</span><span>{{ series.to ?? '' }}</span></div>{% endif %}
+</div>
+{% endif %}
+</section>
+{% endfor %}
+</div>
+{% endif %}
+{% if table or url %}
+<section class="sy-panel">
+{% if table %}
+<div class="sy-table-wrap">
+<div class="sy-table" role="table" style="--cols:{% for column in table.columns %} {{ loop.first ? 'minmax(220px, 2fr)' : ((column.numeric ?? false) ? 'minmax(96px, auto)' : 'minmax(140px, 1fr)') }}{% endfor %}; --min: 0">
+<div class="sy-tr head" role="row">{% for column in table.columns %}<span role="columnheader"{% if column.numeric ?? false %} class="r"{% endif %}>{{ column.label }}</span>{% endfor %}</div>
+{% for row in table.rows %}
+{% set tone = sy_tone(row.tone ?? null) %}
+<div class="sy-tr{{ tone in ['bad', 'warning'] ? ' ' ~ tone : '' }}" role="row">
+{%- for cell in row.cells -%}
+{%- set column = table.columns[loop.index0] -%}
+{%- set text = {ok: 'sy-text-ok', warning: 'sy-text-warn', bad: 'sy-text-bad'}[sy_tone(cell.tone ?? null)] ?? '' -%}
+<span role="cell"{% if column.numeric ?? false %} class="r"{% endif %}><span class="sy-cell-label">{{ column.label }}</span>{% if cell.url ?? null %}<a href="{{ cell.url }}"{% if text %} class="{{ text }}"{% endif %}>{{ cell.text }}</a>{% else %}<span{% if text %} class="{{ text }}"{% endif %}>{{ cell.text }}</span>{% endif %}</span>
+{%- endfor -%}
+</div>
+{% endfor %}
+</div>
+</div>
+{% endif %}
+{% if url %}<div class="sy-foot"><span></span><a href="{{ url }}">{{ section.urlLabel ?? section.title }} →</a></div>{% endif %}
+</section>
+{% endif %}

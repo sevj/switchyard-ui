@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Added
+- `sy_section(section)` draws another product's section on an object page: switchyard-contracts'
+  `ObjectSection`, or anything of the same shape. Its cards go side by side with their figures and series
+  (the highlighted part of each point stacked in the warning tone), then its table and its link, with the
+  existing components only. Fluxx's run page shows Signalbox's partner calls with it.
+- `sy_tone(tone)`, as a function and a filter, turns a tone another product handed over (a backed enum or its
+  string value) into its class name, `neutral` when there is none.
+- `data-refresh-keep` on a `<details>` keeps the user's unfolded or folded group across a live refresh.
+
 ## [1.6.1] - 2026-12-01
 
 ### Fixed

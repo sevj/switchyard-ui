@@ -76,6 +76,7 @@ final class UiExtension extends AbstractExtension
             new TwigFilter('sy_signed', Format::signed(...)),
             new TwigFilter('sy_change', Format::change(...)),
             new TwigFilter('sy_truncate', Format::truncate(...)),
+            new TwigFilter('sy_tone', self::tone(...)),
         ];
     }
 
@@ -89,6 +90,8 @@ final class UiExtension extends AbstractExtension
             new TwigFunction('sy_json', Format::json(...), ['is_safe' => ['html']]),
             new TwigFunction('sy_ago', static fn (int $milliseconds): array => Format::ago($milliseconds)),
             new TwigFunction('sy_live', $this->live(...), ['is_safe' => ['html'], 'needs_environment' => true, 'needs_context' => true]),
+            new TwigFunction('sy_section', $this->section(...), ['is_safe' => ['html'], 'needs_environment' => true]),
+            new TwigFunction('sy_tone', self::tone(...)),
         ];
     }
 
@@ -126,6 +129,29 @@ final class UiExtension extends AbstractExtension
             'now' => (bool) ($options['now'] ?? false),
             'zone' => date_default_timezone_get(),
         ]);
+    }
+
+    /**
+     * Another product's section on an object page (switchyard-contracts' ObjectSection, or anything of the same
+     * shape): its cards with their figures and series, then its table and its link, drawn with the suite's
+     * components.
+     */
+    public function section(Environment $twig, mixed $section): string
+    {
+        return null === $section ? '' : $twig->render('@SwitchyardUi/_section.html.twig', ['section' => $section]);
+    }
+
+    /**
+     * The tone class of a value another product handed over: a backed enum (switchyard-contracts' Tone) or its
+     * string value; "neutral" when there is none.
+     */
+    public static function tone(mixed $tone): string
+    {
+        if ($tone instanceof \BackedEnum) {
+            $tone = $tone->value;
+        }
+
+        return \is_string($tone) && 1 === preg_match('/^[a-z]+$/', $tone) ? $tone : 'neutral';
     }
 
     public function asset(string $package, string $file): string
