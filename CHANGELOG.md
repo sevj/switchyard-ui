@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-04
+
 ### Fixed
 - The scrollbars follow the design, in every theme, palette and contrast: thin, square, without a track, the thumb in
   the accent while it is dragged. They were the browser's own, on the page as in every block that scrolls (tables,
