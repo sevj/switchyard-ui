@@ -82,6 +82,17 @@ a{color:var(--sy-link);text-decoration:none}
 a:hover{color:var(--sy-accent-hover)}
 button{font:inherit}
 :focus-visible{outline:2px solid var(--sy-accent);outline-offset:1px}
+/* Scrollbars: square like the rest, on whatever surface they lie. Chromium ignores ::-webkit-scrollbar as soon as
+   scrollbar-color is set, so the standard properties are for the browsers without it (Firefox). In forced colours
+   the system draws them: ours would lose the thumb. */
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--sy-edge) transparent}}
+@media (forced-colors:none){
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{min-width:32px;min-height:32px;border:3px solid transparent;background:var(--sy-edge) content-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--sy-faint)}
+::-webkit-scrollbar-thumb:active{background-color:var(--sy-accent)}
+}
 .sy-m{font-family:var(--sy-mono)}
 .sy-mu{color:var(--sy-muted)}
 .sy-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
