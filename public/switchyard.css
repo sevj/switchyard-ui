@@ -399,7 +399,7 @@ a.sy-tr:hover>*{background:var(--sy-row-hover);color:var(--sy-text-strong)}
 .sy-switch .txt small{color:var(--sy-muted);font-size:12px;line-height:1.5}
 .sy-legend i{width:10px;height:10px;display:inline-block;background:var(--tone,var(--sy-dim))}
 .sy-legend i.line{height:0;width:18px;border-top:2px solid var(--tone,var(--sy-dim))}
-.sy-legend i.dash{height:0;width:18px;border-top:1px dashed var(--sy-edge);background:none}
+.sy-legend i.dash{height:0;width:18px;border-top:1px dashed var(--tone,var(--sy-edge));background:none}
 .sy-chart{padding:16px 20px 12px;display:flex;flex-direction:column;gap:8px}
 .sy-chart svg{display:block;width:100%;height:170px;overflow:visible}
 .sy-chart .grid line{stroke:var(--sy-line-soft);stroke-width:1}
@@ -407,6 +407,16 @@ a.sy-tr:hover>*{background:var(--sy-row-hover);color:var(--sy-text-strong)}
 .sy-chart .b-ok{fill:var(--sy-sel)}
 .sy-chart .b-bad{fill:var(--sy-bad)}
 .sy-chart .hover rect{fill:var(--sy-accent)}
+/* Series drawn as lines (.l, in a tone or the accent; .thin for a quieter one) and thresholds (.th, dashed, in a tone
+   or the edge colour) keep their width when the SVG stretches to the panel. */
+.sy-chart .l{fill:none;stroke:var(--tone,var(--sy-accent));stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sy-chart .l.thin{stroke-width:1.25}
+.sy-chart .th{fill:none;stroke:var(--tone,var(--sy-edge));stroke-width:1;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+/* The value axis in HTML beside the drawing, so its text never stretches with it: .plot holds .y (highest value
+   first, spread over the drawing's height), the svg, then the .sy-bars-axis under the drawing. */
+.sy-chart .plot{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 10px}
+.sy-chart .y{display:flex;flex-direction:column;justify-content:space-between;margin:-6px 0;font:10px/12px var(--sy-mono);color:var(--sy-faint);text-align:right;white-space:nowrap}
+.sy-chart .plot>.sy-bars-axis{grid-column:2;margin-top:0}
 .sy-tip{position:absolute;transform:translate(-50%,-100%);margin-top:-8px;background:var(--sy-raise);border:1px solid var(--sy-line-strong);padding:6px 8px;font:11px var(--sy-mono);color:var(--sy-text);white-space:nowrap;pointer-events:none}
 .sy-tip b{font-weight:600}
 .sy-collapse{border:1px solid var(--sy-line);background:var(--sy-panel)}
@@ -495,11 +505,22 @@ summary.sy-launch::-webkit-details-marker,summary.sy-bar-user::-webkit-details-m
 .sy-product-mark>*{width:100%;height:100%;display:block}
 /* Bars: one span per value, --v its value, --max the largest of the set (on the container); a tone class
    (ok, bad, warning…) colours a bar, the accent otherwise. A .stack bar holds <i> parts of --p percent. */
-.sy-bars{display:flex;align-items:flex-end;gap:2px;height:var(--h,64px)}
+.sy-bars{position:relative;display:flex;align-items:flex-end;gap:2px;height:var(--h,64px)}
 .sy-bars>span{flex:1;min-width:2px;height:max(1px,calc(var(--v) / var(--max) * 100%));background:var(--tone,var(--sy-accent))}
 .sy-bars>.stack{display:flex;flex-direction:column-reverse;background:none}
 .sy-bars>.stack>i{display:block;height:calc(var(--p) * 1%);background:var(--tone,var(--sy-accent))}
 .sy-bars-axis{display:flex;justify-content:space-between;margin-top:6px;font:10px var(--sy-mono);color:var(--sy-faint)}
+/* A threshold across the bars: an <i class="th"> with --v on the same scale (--max), dashed in a tone or the edge
+   colour. */
+.sy-bars>i.th{position:absolute;left:0;right:0;bottom:calc(var(--v) / var(--max) * 100%);border-top:1px dashed var(--tone,var(--sy-edge));pointer-events:none}
+/* A time line: lanes side by side with their label (.sy-gantt), each lane holding <i> spans placed in percent of the
+   whole (--at where it starts, --len how long it lasts), in a tone or the accent. A .sy-lane works alone too, in a
+   table cell for one span. */
+.sy-gantt{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 14px;align-items:center;font:12px var(--sy-mono);color:var(--sy-muted)}
+.sy-gantt>.sy-bars-axis{grid-column:2;margin-top:-4px}
+.sy-lane{position:relative;display:block;height:16px;min-width:60px;background:var(--sy-line-soft)}
+.sy-lane.sm{height:6px}
+.sy-lane>i{position:absolute;top:0;bottom:0;left:calc(var(--at,0) * 1%);width:max(1px,calc(var(--len,0) * 1%));background:var(--tone,var(--sy-accent))}
 /* The last outcomes of something, oldest first: one <i> per run, toned. */
 .sy-strip{display:inline-flex;align-items:flex-end;gap:2px}
 .sy-strip>i{width:5px;height:14px;background:var(--tone,var(--sy-off-line))}

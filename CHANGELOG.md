@@ -7,6 +7,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Added
+- Line charts in `.sy-chart`: a series is a `<polyline class="l">` in a tone class or the accent (`.thin` for a
+  quieter one), a threshold a dashed `<line class="th">` in a tone or the edge colour; both keep their width when
+  the SVG stretches to the panel.
+- `.sy-chart .plot` with `.y` puts the value axis in HTML beside the drawing, so its labels no longer stretch with
+  the SVG; the `.sy-bars-axis` under the drawing lines up with it.
+- `.sy-bars > i.th` draws a dashed threshold across bars, its `--v` on the bars' own scale.
+- `.sy-gantt` and `.sy-lane` draw a time line: lanes with their label, each holding spans placed in percent of the
+  whole (`--at`, `--len`) in a tone or the accent, as for the SQL queries of one request; a `.sy-lane.sm` alone shows
+  one span in a table cell.
+
+### Changed
+- The legend's `i.dash` takes a tone class, like `i.line`; without one it stays in the edge colour.
+
 ## [1.7.1] - 2026-12-04
 
 ### Fixed
