@@ -27,6 +27,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - The scrollbars follow the design, in every theme, palette and contrast: thin, square, without a track, the thumb in
   the accent while it is dragged. They were the browser's own, on the page as in every block that scrolls (tables,
   code, diagrams, the search palette). The products have nothing to change.
+- `sy_sparkline()` draws a flat line for values that are all the same integers, such as a row of zeros; it failed
+  with a division by zero, only floats were caught.
 
 ## [1.7.0] - 2026-12-01
 
