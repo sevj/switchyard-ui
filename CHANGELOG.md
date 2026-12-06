@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - `.sy-chart .plot` with `.y` puts the value axis in HTML beside the drawing, so its labels no longer stretch with
   the SVG; the `.sy-bars-axis` under the drawing lines up with it.
 - `.sy-bars > i.th` draws a dashed threshold across bars, its `--v` on the bars' own scale.
+- `.sy-tr.group` is the header row of a group inside a table, with its own totals in the columns; `.in1` and
+  `.in2` on a row's first cell indent it under its group and subgroup.
 - `.sy-gantt` and `.sy-lane` draw a time line: lanes with their label, each holding spans placed in percent of the
   whole (`--at`, `--len`) in a tone or the accent, as for the SQL queries of one request; a `.sy-lane.sm` alone shows
   one span in a table cell.
