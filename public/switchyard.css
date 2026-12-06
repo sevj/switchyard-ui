@@ -527,7 +527,7 @@ summary.sy-launch::-webkit-details-marker,summary.sy-bar-user::-webkit-details-m
 .sy-bars>.later.none{visibility:hidden}
 /* A product's home page, "the product's day": the verdict with its context line and the live indicator, the day's
    pulse in a panel, then what needs someone beside what goes on (.sy-split.even). */
-.sy-day{display:flex;flex-direction:column;gap:28px;max-width:1180px}
+.sy-day{display:flex;flex-direction:column;gap:28px}
 .sy-day .sy-panel{margin-bottom:0}
 .sy-verdict{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px;padding-top:8px}
 .sy-verdict>div{display:flex;flex-direction:column;gap:8px;min-width:0}
