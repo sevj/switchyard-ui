@@ -144,6 +144,31 @@ final class BundleTest extends TestCase
     }
 
     #[Test]
+    public function thePulseDrawsTheDayHourByHour(): void
+    {
+        $container = $this->kernel()->getContainer()->get('test.service_container');
+        self::assertInstanceOf(ContainerInterface::class, $container);
+        $twig = $container->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $stack = $container->get('request_stack');
+        self::assertInstanceOf(RequestStack::class, $stack);
+
+        $pulse = new \Switchyard\Ui\Chart\DayPulse(new \DateTimeImmutable('2026-12-06 14:20'), [9 => 148, 10 => 100, 14 => 20], [10 => 4])->withPlanned([15 => 6]);
+        $request = Request::create('/ops');
+        $request->setLocale('fr');
+        $stack->push($request);
+        $html = $twig->createTemplate("{{ sy_pulse(pulse, {label: 'Runs par heure'}) }}")->render(['pulse' => $pulse]);
+        $stack->pop();
+
+        self::assertSame(24, substr_count($html, '<span') - substr_count($html, '<span>'), 'one bar per hour');
+        self::assertStringContainsString('style="--max: 148; --h: 120px" role="img" aria-label="Runs par heure"', $html);
+        self::assertStringContainsString('<span class="stack" style="--v: 100" title="10:00 · 100, 4 en échec"><i style="--p: 96"></i><i class="bad" style="--p: 4"></i></span>', $html);
+        self::assertStringContainsString('<span class="now" style="--v: 20" title="14:00 · 20"></span>', $html);
+        self::assertStringContainsString('<span class="later" style="--v: 6" title="15:00 · 6 prévus"></span>', $html);
+        self::assertStringContainsString('<i class="now" style="--at: 14" data-label="maintenant"', $html);
+    }
+
+    #[Test]
     public function anObjectSectionIsDrawnWithTheSuiteComponents(): void
     {
         $container = $this->kernel()->getContainer()->get('test.service_container');

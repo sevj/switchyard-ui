@@ -682,6 +682,41 @@
           <p class="g-note"><code>--max</code> on the container, <code>--v</code> and a tone per bar (the accent without one); a <code>.stack</code> bar holds parts of <code>--p</code> %. <code>--h</code> sets the height (64 px). A threshold is an <code>&lt;i class="th"&gt;</code> with its <code>--v</code> on the same scale, dashed in a tone or the edge colour.</p>
         </article>
 
+        <article class="g-blk wide" data-search-text="home day verdict pulse hours now later planned sy-day sy-verdict sy-pulse sy-feed big sy-feed-more sy_pulse DayPulse">
+          <header><b>A product's day</b><code>.sy-day · .sy-verdict · .sy-pulse · .sy-feed.big · .sy-feed-more</code></header>
+          <div class="g-demo sunk">
+            <div class="sy-day" style="width: 100%">
+              <header class="sy-verdict bad"><div><h1>Two failures.</h1><p>1 240 runs today, 2 going on.</p></div></header>
+              <section class="sy-panel">
+                <div class="sy-ph"><h2>Today <small>runs per hour · failures in red</small></h2><span class="sub">peak 148 at 09:00</span></div>
+                <div class="sy-pulse">
+                  <div class="sy-bars" style="--max: 148; --h: 120px">
+                    <span style="--v: 12"></span><span style="--v: 8"></span><span style="--v: 6"></span><span style="--v: 5"></span><span style="--v: 5"></span><span style="--v: 7"></span><span style="--v: 22"></span><span style="--v: 64"></span><span style="--v: 120"></span><span style="--v: 148"></span>
+                    <span class="stack" style="--v: 131"><i style="--p: 97"></i><i class="bad" style="--p: 3"></i></span><span style="--v: 118"></span><span style="--v: 96"></span><span style="--v: 104"></span><span class="now" style="--v: 42"></span>
+                    <span class="later" style="--v: 30"></span><span class="later" style="--v: 30"></span><span class="later" style="--v: 12"></span><span class="later" style="--v: 0"></span><span class="later" style="--v: 0"></span><span class="later" style="--v: 30"></span><span class="later" style="--v: 0"></span><span class="later" style="--v: 0"></span><span class="later" style="--v: 6"></span>
+                    <i class="now" style="--at: 14" data-label="now"></i>
+                  </div>
+                  <div class="sy-bars-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+                </div>
+              </section>
+              <div class="sy-split even">
+                <section class="sy-panel">
+                  <div class="sy-ph"><h2>To handle</h2></div>
+                  <div class="sy-feed big">
+                    <a class="sy-feed-row" href="#"><span class="sy-dot bad"></span><span><b>Order export</b><span class="what">Partner answered 503 three times</span></span><time>10:42</time></a>
+                  </div>
+                  <a class="sy-feed-more" href="#">all failures →</a>
+                </section>
+                <section class="sy-panel">
+                  <div class="sy-ph"><h2>Right now</h2></div>
+                  <p class="sy-empty">Nothing is running.</p>
+                </section>
+              </div>
+            </div>
+          </div>
+          <p class="g-note">Drawn by <code>sy_pulse(pulse, {label})</code> from a <code>Switchyard\Ui\Chart\DayPulse</code>: one bar per hour, the failures stacked in the bad tone, the current hour <code>.now</code> with its mark <code>&lt;i class="now" style="--at: 14"&gt;</code>, the planned hours <code>.later</code>. <code>.sy-feed.big</code> rows are whole links: a dot, the name in <code>&lt;b&gt;</code> with <code>.what</code>, the time.</p>
+        </article>
+
         <article class="g-blk wide" data-search-text="chart bars legend tip tooltip sy-chart sy-legend sy-tip grid tick b-ok b-bad hover line dash">
           <header><b>Chart, legend and tooltip</b><code>.sy-chart · .sy-legend · .sy-tip</code></header>
           <div class="g-demo sunk">

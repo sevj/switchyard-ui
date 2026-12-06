@@ -517,6 +517,35 @@ summary.sy-launch::-webkit-details-marker,summary.sy-bar-user::-webkit-details-m
 /* A threshold across the bars: an <i class="th"> with --v on the same scale (--max), dashed in a tone or the edge
    colour. */
 .sy-bars>i.th{position:absolute;left:0;right:0;bottom:calc(var(--v) / var(--max) * 100%);border-top:1px dashed var(--tone,var(--sy-edge));pointer-events:none}
+/* The current one among bars of time (--at its index among --n bars, 24 by default): a dashed line through the
+   middle of its bar with its label (data-label) at the top; the bar itself, still filling, is lighter, and bars
+   still to come (.later) are what is planned, in the accent's tint. */
+.sy-bars>i.now{position:absolute;top:0;bottom:0;left:calc((var(--at) + .5) / var(--n,24) * 100%);border-left:1px dashed var(--sy-accent);pointer-events:none}
+.sy-bars>i.now::before{content:attr(data-label);position:absolute;top:-2px;left:5px;font:10px var(--sy-mono);color:var(--sy-accent);white-space:nowrap}
+.sy-bars>.now{opacity:.7}
+.sy-bars>.later{background:var(--sy-tint-accent);box-shadow:inset 0 1px 0 var(--sy-accent)}
+/* A product's home page, "the product's day": the verdict with its context line and the live indicator, the day's
+   pulse in a panel, then what needs someone beside what goes on (.sy-split.even). */
+.sy-day{display:flex;flex-direction:column;gap:28px;max-width:1180px}
+.sy-day .sy-panel{margin-bottom:0}
+.sy-verdict{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px;padding-top:8px}
+.sy-verdict>div{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sy-verdict h1{margin:0;font-size:44px;font-weight:700;line-height:1.05;letter-spacing:-.03em;color:var(--sy-text-strong)}
+.sy-verdict.bad h1{color:var(--sy-bad)}.sy-verdict.warning h1{color:var(--sy-warn)}
+.sy-verdict p{margin:0;font-size:15px;color:var(--sy-muted)}
+.sy-verdict p a{color:var(--sy-text);text-decoration:none;border-bottom:1px solid var(--sy-edge)}
+.sy-verdict p a:hover{color:var(--sy-accent-hover);border-color:currentColor}
+.sy-pulse{padding:26px 20px 14px}
+.sy-day .sy-split{margin:0}
+/* Rows a reader opens: the whole row is the link, its name, what it is about (.what, cut to one line) and when. */
+.sy-feed.big .sy-feed-row{grid-template-columns:10px minmax(0,1fr) max-content;padding:12px 20px;font:14px var(--sy-sans);color:var(--sy-text)}
+.sy-feed.big .sy-feed-row>span:nth-child(2){display:flex;align-items:baseline;gap:10px;min-width:0}
+.sy-feed.big b{font-weight:500;white-space:nowrap}
+.sy-feed.big .what{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--sy-muted)}
+.sy-feed.big time{font:12px var(--sy-mono)}
+a.sy-feed-row{color:inherit;text-decoration:none}
+a.sy-feed-row:hover{background:var(--sy-row-hover)}
+.sy-feed-more{display:block;padding:10px 20px;font:12px var(--sy-mono);border-top:1px solid var(--sy-line-soft)}
 /* A time line: lanes side by side with their label (.sy-gantt), each lane holding <i> spans placed in percent of the
    whole (--at where it starts, --len how long it lasts), in a tone or the accent. A .sy-lane works alone too, in a
    table cell for one span. */

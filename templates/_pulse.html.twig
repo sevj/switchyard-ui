@@ -1,0 +1,18 @@
+{# A product's day, drawn by sy_pulse(): one bar per hour from midnight, the failures stacked on top in the bad tone,
+   the current hour marked, and what is planned after it in a lighter bar. #}
+<div class="sy-pulse">
+<div class="sy-bars" style="--max: {{ pulse.max }}; --h: {{ height }}px" role="img"{% if label %} aria-label="{{ label }}"{% endif %}>
+{%- for h in pulse.hours %}
+{%- set at = '%02d:00'|format(h.hour) %}
+{%- if h.later %}
+<span class="later" style="--v: {{ h.planned }}" title="{{ at }} · {{ h.planned }} {{ text.planned }}"></span>
+{%- elseif h.failed > 0 %}
+<span class="stack{{ h.now ? ' now' }}" style="--v: {{ h.count }}" title="{{ at }} · {{ h.count }}, {{ h.failed }} {{ text.failed }}"><i style="--p: {{ ((h.count - h.failed) / h.count * 100)|round(2) }}"></i><i class="bad" style="--p: {{ (h.failed / h.count * 100)|round(2) }}"></i></span>
+{%- else %}
+<span{% if h.now %} class="now"{% endif %} style="--v: {{ h.count }}" title="{{ at }} · {{ h.count }}"></span>
+{%- endif %}
+{%- endfor %}
+<i class="now" style="--at: {{ pulse.nowHour }}" data-label="{{ text.now }}" aria-hidden="true"></i>
+</div>
+<div class="sy-bars-axis" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+</div>
