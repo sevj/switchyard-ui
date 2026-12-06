@@ -7,12 +7,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-06
+
+### Added
+- A product's home page, "the product's day", has its building blocks: `.sy-day` lays out the page, `.sy-verdict`
+  the short sentence with its context line (`.bad`, `.warning` for its tone) and the live indicator beside it.
+- `sy_pulse(pulse, options)` draws the day hour by hour from a `Switchyard\Ui\Chart\DayPulse`: one bar per hour from
+  midnight, failures stacked in the bad tone, the current hour marked and lighter, and what is planned after it.
+  `DayPulse::fromUtcHours()` reads rows a database grouped by hour in UTC; `withPlanned()` adds a schedule.
+- `.sy-bars > .later` is a bar still to come, `.sy-bars > i.now` marks the current bar with its label.
+- `.sy-feed.big` rows are whole links (`a.sy-feed-row`) with a name, what it is about and the time;
+  `.sy-feed-more` links to the full list under them.
+- Line charts in `.sy-chart`: a series is a `<polyline class="l">` in a tone class or the accent (`.thin` for a
+  quieter one), a threshold a dashed `<line class="th">` in a tone or the edge colour; both keep their width when
+  the SVG stretches to the panel.
+- `.sy-chart .plot` with `.y` puts the value axis in HTML beside the drawing, so its labels no longer stretch with
+  the SVG; the `.sy-bars-axis` under the drawing lines up with it.
+- `.sy-bars > i.th` draws a dashed threshold across bars, its `--v` on the bars' own scale.
+- `.sy-tr.group` is the header row of a group inside a table, with its own totals in the columns; `.in1` and
+  `.in2` on a row's first cell indent it under its group and subgroup.
+- `.sy-gantt` and `.sy-lane` draw a time line: lanes with their label, each holding spans placed in percent of the
+  whole (`--at`, `--len`) in a tone or the accent, as for the SQL queries of one request; a `.sy-lane.sm` alone shows
+  one span in a table cell.
+
+### Changed
+- The legend's `i.dash` takes a tone class, like `i.line`; without one it stays in the edge colour.
+
 ## [1.7.1] - 2026-12-04
 
 ### Fixed
 - The scrollbars follow the design, in every theme, palette and contrast: thin, square, without a track, the thumb in
   the accent while it is dragged. They were the browser's own, on the page as in every block that scrolls (tables,
   code, diagrams, the search palette). The products have nothing to change.
+- `sy_sparkline()` draws a flat line for values that are all the same integers, such as a row of zeros; it failed
+  with a division by zero, only floats were caught.
 
 ## [1.7.0] - 2026-12-01
 

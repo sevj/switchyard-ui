@@ -21,7 +21,7 @@ Requires PHP 8.4 and Symfony 7.4 or 8.x. MIT licence.
 | Head | `@SwitchyardUi/_head.html.twig`: theme bootstrap, stylesheet and script |
 | Asset route | `switchyard_ui_asset`, at `{prefix}/assets/{package}/{file}`, versioned by content hash: import the route type `switchyard_ui` under the product's prefix, or call `Switchyard\Ui\Asset\AssetRoutes::add($routes, $prefix)` from a route loader |
 | Twig filters | `sy_number`, `sy_percent`, `sy_compact`, `sy_signed`, `sy_change`, `sy_truncate`, `sy_tone` |
-| Twig functions | `sy_asset(package, file)`, `sy_icon(name, size)`, `sy_token(action, subject)`, `sy_sparkline`, `sy_json`, `sy_ago`, `sy_live(mode, options)`, `sy_section(section)`, `sy_tone(tone)` |
+| Twig functions | `sy_asset(package, file)`, `sy_icon(name, size)`, `sy_token(action, subject)`, `sy_sparkline`, `sy_json`, `sy_ago`, `sy_live(mode, options)`, `sy_pulse(pulse, options)`, `sy_section(section)`, `sy_tone(tone)` |
 | PHP formatting | `Switchyard\Ui\Twig\Format`: the filters' number, percent and duration formatting, for text a product builds in PHP (a summary card) |
 | Signed forms | `Switchyard\Ui\Form\FormGuard`: HMAC of action and subject with `kernel.secret`, plus `Sec-Fetch-Site` and `Origin` checks |
 | Language | back office pages get `en` or `fr`: a `Switchyard\Ui\Locale\LocalePreferenceInterface` service (the user's choice) first, then the configured one, then the browser's |
@@ -109,6 +109,13 @@ catalog. Use them instead of a `style="…"`.
 | `.sy-tabs a[aria-current]`, `.sy-tabs .n` | tabs that are links, with a count (`.n.bad` for failures) | `<nav class="sy-tabs"><a href="…" aria-current="page">Alerts <span class="n">3</span></a></nav>` |
 | `.sy-product`, `.sy-product-mark` | a product's mark and name (drawn by switchyard-kit's `sy_product()`); `--mark` sets the size | — |
 | `.sy-bars`, `.sy-bars-axis` | bars of a series: `--max` on the container, `--v` and a tone class per bar; `.stack` bars hold `<i>` parts of `--p` % | `<div class="sy-bars" style="--max: 40"><span class="ok" style="--v: 12" title="12 at 14:00"></span>…</div>` |
+| `.sy-bars > i.th` | a threshold across the bars, dashed, its `--v` on the bars' scale, in a tone or the edge colour | `<i class="th warning" style="--v: 50"></i>` as the last child of `.sy-bars` |
+| `.sy-chart .l` (`.thin`), `.sy-chart .th` | a series drawn as a line (a tone class or the accent; `.thin` for a quieter one) and a dashed threshold, both keeping their width when the SVG stretches | `<polyline class="l" points="…"/>`, `<line class="th warning" x1="0" x2="600" y1="40" y2="40"/>` |
+| `.sy-chart .plot`, `.y` | the value axis in HTML beside the drawing, so its text never stretches: `.y` (highest value first), the SVG, then a `.sy-bars-axis` | `<div class="plot"><div class="y"><span>4 s</span><span>2 s</span><span>0</span></div><svg>…</svg><div class="sy-bars-axis">…</div></div>` |
+| `.sy-gantt`, `.sy-lane` (`.sm`) | a time line: lanes with their label, each holding `<i>` spans placed in percent of the whole (`--at` start, `--len` length) in a tone or the accent; a `.sy-lane` alone shows one span in a cell | `<div class="sy-gantt"><span>SQL</span><span class="sy-lane"><i class="warning" style="--at: 12; --len: 3"></i></span></div>` |
+| `.sy-day`, `.sy-verdict` (`.bad`, `.warning`, on the verdict or on its `h1` inside a refreshed region) | a product's home page, "the product's day": the verdict (a short sentence in `h1`, a context line in `p`, the live indicator beside), then the pulse panel, then a `.sy-split.even` of what needs someone and what goes on | `<div class="sy-day"><header class="sy-verdict bad"><div><h1>Two failures.</h1><p>1 240 runs today.</p></div>{{ sy_live() }}</header>…</div>` |
+| `sy_pulse(pulse, options)`, `.sy-pulse` | the day hour by hour from a `Switchyard\Ui\Chart\DayPulse`: failures stacked in the bad tone, the current hour marked (`.sy-bars > .now`, `i.now` with `--at`), the planned hours after it (`.later`); options `label`, `height`, `text` | `<section class="sy-panel"><div class="sy-ph"><h2>Today</h2></div>{{ sy_pulse(pulse, {label: 'Runs per hour'}) }}</section>` |
+| `.sy-feed.big`, `a.sy-feed-row`, `.sy-feed-more` | rows a reader opens, each a whole link (a dot, the name in `<b>` with `.what`, the time), and the link to the full list | `<div class="sy-feed big"><a class="sy-feed-row" href="…"><span class="sy-dot bad"></span><span><b>Order export</b><span class="what">503</span></span><time>10:42</time></a></div><a class="sy-feed-more" href="…">all →</a>` |
 | `.sy-strip` | the last outcomes, oldest first | `<span class="sy-strip"><i class="ok"></i><i class="bad"></i></span>` |
 | `.sy-trail` | what happened, in order | `<ol class="sy-trail"><li><span class="sy-dot ok"></span><div><b>Sent</b><small>200 in 84 ms</small></div><time>14:02</time></li></ol>` |
 | `.sy-grid` | cards (panels) in as many columns as fit, their foot at the bottom | `<div class="sy-grid"><section class="sy-panel">…</section>…</div>` |
@@ -201,7 +208,7 @@ Semantic Versioning, from 1.0. The public API is the `sy-*` classes and `--sy-*`
 `switchyard.css` with the markup the catalogue shows for them, `@layer switchyard`, the Twig filters and
 functions above with the icon names of `sy_icon`, `@SwitchyardUi/_head.html.twig`, the script attributes
 above, the route name `switchyard_ui_asset` and route type `switchyard_ui`, `AssetRoutes`, `FormGuard`,
-`Format`, `LocalePreferenceInterface` with its tag `switchyard_ui.locale_preference`, and the
+`Format`, `Chart\DayPulse`, `LocalePreferenceInterface` with its tag `switchyard_ui.locale_preference`, and the
 configuration. What is marked `@internal` is not.
 
 - A new class, token, icon, filter or attribute comes in a minor version. Removing or renaming one is a

@@ -58,6 +58,7 @@ final class FormatTest extends TestCase
     {
         self::assertSame('0,25 60,3 120,14', Format::sparkline([0.0, 10.0, 5.0]));
         self::assertSame('0,14 120,14', Format::sparkline([4.0, 4.0]));
+        self::assertSame('0,14 60,14 120,14', Format::sparkline([0, 0, 0]), 'Equal integers draw a flat line.');
         self::assertSame('', Format::sparkline([]));
     }
 }

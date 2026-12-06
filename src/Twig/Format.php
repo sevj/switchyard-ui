@@ -112,7 +112,7 @@ final class Format
         $points = [];
         foreach ($values as $index => $value) {
             $x = 1 === $count ? $width : $index * $width / ($count - 1);
-            $y = 0.0 === $span ? $height / 2 : $height - $padding - ($value - $min) / $span * ($height - 2 * $padding);
+            $y = 0.0 === (float) $span ? $height / 2 : $height - $padding - ($value - $min) / $span * ($height - 2 * $padding);
             $points[] = self::trim(round($x, 1)).','.self::trim(round($y, 1));
         }
 
