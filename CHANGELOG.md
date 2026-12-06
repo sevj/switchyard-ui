@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-06
+
 ### Added
 - A product's home page, "the product's day", has its building blocks: `.sy-day` lays out the page, `.sy-verdict`
   the short sentence with its context line (`.bad`, `.warning` for its tone) and the live indicator beside it.
