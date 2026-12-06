@@ -524,6 +524,7 @@ summary.sy-launch::-webkit-details-marker,summary.sy-bar-user::-webkit-details-m
 .sy-bars>i.now::before{content:attr(data-label);position:absolute;top:-2px;left:5px;font:10px var(--sy-mono);color:var(--sy-accent);white-space:nowrap}
 .sy-bars>.now{opacity:.7}
 .sy-bars>.later{background:var(--sy-tint-accent);box-shadow:inset 0 1px 0 var(--sy-accent)}
+.sy-bars>.later.none{visibility:hidden}
 /* A product's home page, "the product's day": the verdict with its context line and the live indicator, the day's
    pulse in a panel, then what needs someone beside what goes on (.sy-split.even). */
 .sy-day{display:flex;flex-direction:column;gap:28px;max-width:1180px}
@@ -531,7 +532,7 @@ summary.sy-launch::-webkit-details-marker,summary.sy-bar-user::-webkit-details-m
 .sy-verdict{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px;padding-top:8px}
 .sy-verdict>div{display:flex;flex-direction:column;gap:8px;min-width:0}
 .sy-verdict h1{margin:0;font-size:44px;font-weight:700;line-height:1.05;letter-spacing:-.03em;color:var(--sy-text-strong)}
-.sy-verdict.bad h1{color:var(--sy-bad)}.sy-verdict.warning h1{color:var(--sy-warn)}
+.sy-verdict.bad h1,.sy-verdict h1.bad{color:var(--sy-bad)}.sy-verdict.warning h1,.sy-verdict h1.warning{color:var(--sy-warn)}
 .sy-verdict p{margin:0;font-size:15px;color:var(--sy-muted)}
 .sy-verdict p a{color:var(--sy-text);text-decoration:none;border-bottom:1px solid var(--sy-edge)}
 .sy-verdict p a:hover{color:var(--sy-accent-hover);border-color:currentColor}
