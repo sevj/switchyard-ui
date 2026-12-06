@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Changed
+- `sy_live()` tells the browser the zone the page's dates are drawn in, Twig's, instead of PHP's: the last
+  refresh time matches the page's times when the application shows dates in the user's zone (switchyard-kit
+  1.10).
+
 ## [1.8.0] - 2026-12-06
 
 ### Added
