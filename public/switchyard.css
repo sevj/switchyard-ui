@@ -262,6 +262,7 @@ pre.sy-code.md b{color:var(--sy-text);font-weight:600}
 .sy-side-group[open]>summary>.sy-icon{transform:none}
 .sy-side-group .sy-side-group>summary{font:500 13px var(--sy-sans);color:var(--sy-nav);text-transform:none;letter-spacing:0}
 .sy-side-group>.sy-nav,.sy-side-group>.sy-side-group{margin-left:12px}
+.sy-nav .label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sy-side-filter{height:34px;margin:0 4px 8px;padding:0 10px;background:var(--sy-field-bg);border:1px solid var(--sy-field-line);color:var(--sy-text);font:13px var(--sy-sans)}
 .sy-side-filter::placeholder{color:var(--sy-faint)}
 .sy-side-filter:focus-visible{outline:2px solid var(--sy-accent);outline-offset:-1px}
