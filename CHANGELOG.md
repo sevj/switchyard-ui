@@ -7,6 +7,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-09
+
+### Added
+- The side menu folds and filters. `details.sy-side-group[data-nav-group="<key>"]` is a section that folds under its
+  `summary` (with `.label` and `.count`), nested as deep as needed; the browser remembers, by key, whether the user
+  left it open, unless it holds the current page (`data-nav-current`), which always opens. `.sy-side-section`
+  wraps a section and its line without changing the menu's layout. `input.sy-side-filter[data-nav-filter]` filters
+  the entries by their text and the labels of the sections they are in, opens those sections while it is filled and
+  folds them back when it is cleared (Escape clears it); `[data-nav-empty]` shows when nothing matches.
+
+### Changed
+- `sy_live()` tells the browser the zone the page's dates are drawn in, Twig's, instead of PHP's: the last
+  refresh time matches the page's times when the application shows dates in the user's zone (switchyard-kit 1.10).
+
 ## [1.8.0] - 2026-12-06
 
 ### Added

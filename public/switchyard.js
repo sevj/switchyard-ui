@@ -801,3 +801,57 @@ if (dependents.length) {
   });
   syncDependents();
 }
+
+// Side menu sections that fold (<details data-nav-group="key">): the browser remembers which ones the user left
+// open; the one holding the current page (data-nav-current) always opens.
+for (const group of document.querySelectorAll('details[data-nav-group]')) {
+  const key = 'switchyard.nav.' + group.dataset.navGroup;
+  const saved = storage.get(key);
+  if (!group.hasAttribute('data-nav-current') && saved !== null) group.open = saved === 'open';
+  group.addEventListener('toggle', () => {
+    if (!group.closest('.sy-side')?.hasAttribute('data-nav-filtering')) storage.set(key, group.open ? 'open' : 'closed');
+  });
+}
+
+// Side menu filter ([data-nav-filter]): keeps the entries whose text, or the label of a section they are in,
+// holds every typed term, and opens the sections they are in. Cleared, the menu folds back as it was.
+for (const filter of document.querySelectorAll('[data-nav-filter]')) {
+  const side = filter.closest('.sy-side');
+  if (!side) continue;
+  const empty = side.querySelector('[data-nav-empty]');
+  const groups = [...side.querySelectorAll('details[data-nav-group]')];
+  const wasOpen = new Map();
+  const labelOf = (node) => (node.matches('details') ? node.querySelector(':scope > summary .label') : node.querySelector(':scope > .sy-side-label'))?.textContent ?? '';
+  const run = () => {
+    const terms = filter.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const on = terms.length > 0;
+    if (on && !side.hasAttribute('data-nav-filtering')) {
+      side.setAttribute('data-nav-filtering', '');
+      for (const group of groups) wasOpen.set(group, group.open);
+    }
+    let shown = 0;
+    for (const item of side.querySelectorAll('.sy-side-section .sy-nav')) {
+      let text = item.textContent;
+      for (let node = item.parentElement; node && node !== side; node = node.parentElement) {
+        if (node.matches('details[data-nav-group], .sy-side-section')) text += ' ' + labelOf(node);
+      }
+      text = text.toLowerCase();
+      const match = terms.every((term) => text.includes(term));
+      item.hidden = !match;
+      if (match) shown++;
+    }
+    for (const group of groups) group.hidden = !group.querySelector('.sy-nav:not([hidden])');
+    for (const section of side.querySelectorAll('.sy-side-section')) section.hidden = !section.querySelector('.sy-nav:not([hidden])');
+    if (on) {
+      for (const group of groups) group.open = true;
+    } else if (side.hasAttribute('data-nav-filtering')) {
+      for (const group of groups) group.open = wasOpen.get(group) ?? group.open;
+      side.removeAttribute('data-nav-filtering');
+    }
+    if (empty) empty.hidden = !on || shown > 0;
+  };
+  filter.addEventListener('input', run);
+  filter.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && filter.value !== '') { event.stopPropagation(); filter.value = ''; run(); }
+  });
+}
