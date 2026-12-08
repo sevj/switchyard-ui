@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-09
+
 ### Added
 - The side menu folds and filters. `details.sy-side-group[data-nav-group="<key>"]` is a section that folds under its
   `summary` (with `.label` and `.count`), nested as deep as needed; the browser remembers, by key, whether the user
