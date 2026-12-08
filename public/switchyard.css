@@ -248,6 +248,24 @@ pre.sy-code.md b{color:var(--sy-text);font-weight:600}
 .sy-count.bad{color:var(--sy-bad)}
 .sy-count.warning{color:var(--sy-warn)}
 .sy-side-label{font:500 10px var(--sy-mono);color:var(--sy-faint);text-transform:uppercase;letter-spacing:.06em;padding:0 12px 6px}
+/* Side menu: sections wrap their line and entries (display: contents keeps the menu's spacing), sections
+   within a section fold under their label, and a long menu gets a filter above it. */
+.sy-side-section{display:contents}.sy-side-section[hidden],.sy-side-group[hidden],.sy-nav[hidden]{display:none}
+.sy-side-group{display:flex;flex-direction:column;gap:4px}
+.sy-side-group>summary{display:flex;align-items:center;gap:6px;min-height:30px;padding:0 12px 0 8px;list-style:none;cursor:pointer;user-select:none}
+.sy-side-group>summary::-webkit-details-marker{display:none}
+.sy-side-group>summary:hover{color:var(--sy-text)}
+.sy-side-group>summary:focus-visible{outline:2px solid var(--sy-accent);outline-offset:-2px}
+.sy-side-group>summary .label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sy-side-group>summary .count{font:11px var(--sy-mono);color:var(--sy-faint);text-transform:none;letter-spacing:0}
+.sy-side-group>summary>.sy-icon{transform:rotate(-90deg);transition:transform .12s}
+.sy-side-group[open]>summary>.sy-icon{transform:none}
+.sy-side-group .sy-side-group>summary{font:500 13px var(--sy-sans);color:var(--sy-nav);text-transform:none;letter-spacing:0}
+.sy-side-group>.sy-nav,.sy-side-group>.sy-side-group{margin-left:12px}
+.sy-side-filter{height:34px;margin:0 4px 8px;padding:0 10px;background:var(--sy-field-bg);border:1px solid var(--sy-field-line);color:var(--sy-text);font:13px var(--sy-sans)}
+.sy-side-filter::placeholder{color:var(--sy-faint)}
+.sy-side-filter:focus-visible{outline:2px solid var(--sy-accent);outline-offset:-1px}
+.sy-side-empty{margin:0;padding:4px 12px;color:var(--sy-muted);font-size:13px}
 .sy-env{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;background:var(--sy-raise);border:1px solid var(--sy-line-strong);font:12px var(--sy-mono)}
 .sy-btn.dng.solid{background:var(--sy-bad);border-color:var(--sy-bad);color:var(--sy-on-accent);font-weight:600}
 .sy-btn.ghost{background:transparent;border-color:transparent}
