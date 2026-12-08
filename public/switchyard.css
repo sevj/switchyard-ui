@@ -324,8 +324,6 @@ pre.sy-code.md b{color:var(--sy-text);font-weight:600}
 .sy-table{display:grid;grid-template-columns:var(--cols);min-width:var(--min,0)}
 .sy-tr{display:contents}
 .sy-tr>*{padding:10px 14px;border-bottom:1px solid var(--sy-line-soft);font:12px var(--sy-mono);color:var(--sy-text-soft);display:flex;align-items:center;gap:8px;min-width:0}
-/* A chip in a cell stays in it: a long value (a producer's name) wraps instead of spilling into the next column. */
-.sy-tr>*>.sy-chip{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .sy-tr>*:first-child{padding-left:20px}
 .sy-tr>*:last-child{padding-right:20px}
 .sy-tr.head>*{font:500 10px var(--sy-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sy-faint);padding-top:9px;padding-bottom:9px;border-bottom-color:var(--sy-line)}
