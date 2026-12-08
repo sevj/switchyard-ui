@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
 use Twig\Extension\AbstractExtension;
+use Twig\Extension\CoreExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 
@@ -131,7 +132,8 @@ final class UiExtension extends AbstractExtension
             'key' => \is_string($key) ? $key : null,
             'paused' => (bool) ($options['paused'] ?? false),
             'now' => (bool) ($options['now'] ?? false),
-            'zone' => date_default_timezone_get(),
+            // The zone the page's dates are drawn in, which the application may set per user.
+            'zone' => $twig->getExtension(CoreExtension::class)->getTimezone()->getName(),
         ]);
     }
 

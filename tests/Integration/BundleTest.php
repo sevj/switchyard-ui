@@ -139,6 +139,10 @@ final class BundleTest extends TestCase
         self::assertStringContainsString('&quot;live&quot;:&quot;Suivi&quot;', $french);
         self::assertStringContainsString('#pause"></use>', $french);
 
+        // The page's zone, which an application may set per user, not PHP's.
+        $twig->getExtension(\Twig\Extension\CoreExtension::class)->setTimezone('Pacific/Kiritimati');
+        self::assertStringContainsString('data-refresh-zone="Pacific/Kiritimati"', $twig->createTemplate('{{ sy_live() }}')->render());
+
         $this->expectException(\Twig\Error\RuntimeError::class);
         $twig->createTemplate("{{ sy_live('fast') }}")->render();
     }
