@@ -366,6 +366,42 @@
           </div>
           <p class="g-note">Open the two menus: <code>details[data-menu]</code> closes when you click elsewhere. In the side menu a count takes a tone (<code>.count.running</code>, <code>.warning</code>…). The page filter field takes <code>data-search</code> (see the field at the top of this page) and leaves Ctrl K to the suite search (<code>data-suite-search</code>, built by switchyard-kit). Under 720 px the side menu folds behind <code>.sy-nav-toggle[data-nav-toggle]</code>: narrow this window to try the one at the top.</p>
         </article>
+        <article class="g-blk" data-search-text="shell side menu fold folding nested sections filter sy-side-section sy-side-group sy-side-filter sy-side-empty data-nav-group data-nav-current data-nav-filter data-nav-empty">
+          <header><b>Side menu that folds and filters</b><code>.sy-side-group · .sy-side-filter</code></header>
+          <div class="g-demo flat">
+            <nav class="sy-side" aria-label="Depot" style="max-width: none">
+              <input class="sy-side-filter" type="search" data-nav-filter aria-label="Filter the menu" placeholder="Filter the menu" autocomplete="off">
+              <p class="sy-side-empty" data-nav-empty hidden>No entry matches.</p>
+              <div class="sy-side-section">
+                <a class="sy-nav" href="#shell"><i data-icon="grid"></i>Tables</a>
+              </div>
+              <div class="sy-side-section">
+                <div class="sy-sep"></div>
+                <details class="sy-side-group" data-nav-group="gallery/Insee" open data-nav-current>
+                  <summary class="sy-side-label"><i data-icon="chevron" data-size="sm"></i><span class="label">Insee</span><span class="count">3</span></summary>
+                  <details class="sy-side-group" data-nav-group="gallery/Insee/Census" open data-nav-current>
+                    <summary class="sy-side-label"><i data-icon="chevron" data-size="sm"></i><span class="label">Census</span><span class="count">2</span></summary>
+                    <a class="sy-nav on" href="#shell" aria-current="page"><i data-icon="list"></i>recensement</a>
+                    <a class="sy-nav" href="#shell"><i data-icon="list"></i>recensement_indicateur</a>
+                  </details>
+                  <details class="sy-side-group" data-nav-group="gallery/Insee/Income">
+                    <summary class="sy-side-label"><i data-icon="chevron" data-size="sm"></i><span class="label">Income</span><span class="count">1</span></summary>
+                    <a class="sy-nav" href="#shell"><i data-icon="list"></i>revenu</a>
+                  </details>
+                </details>
+              </div>
+              <div class="sy-side-section">
+                <div class="sy-sep"></div>
+                <details class="sy-side-group" data-nav-group="gallery/System">
+                  <summary class="sy-side-label"><i data-icon="chevron" data-size="sm"></i><span class="label">System</span><span class="count">2</span></summary>
+                  <a class="sy-nav" href="#shell"><i data-icon="list"></i>import</a>
+                  <a class="sy-nav" href="#shell"><i data-icon="list"></i>source</a>
+                </details>
+              </div>
+            </nav>
+          </div>
+          <p class="g-note">switchyard-kit draws this from nested <code>NavSection</code>s. A <code>details.sy-side-group[data-nav-group]</code> remembers whether it was left open, unless it holds the current page (<code>data-nav-current</code>). The filter keeps the entries whose text or section label holds every typed term (try “income” or “system”); Escape clears it and the menu folds back.</p>
+        </article>
       </div>
     </section>
 
