@@ -1,0 +1,114 @@
+{#- The building blocks of an email of the suite, for the body of @SwitchyardUi/email/layout.html.twig:
+    {% import '@SwitchyardUi/email/components.html.twig' as mail %}. Inline styles, tables, no images.
+    Texts are escaped here: pass plain strings. See the README, "Emails". -#}
+
+{%- macro _sans() -%}Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif{%- endmacro -%}
+{%- macro _mono() -%}'JetBrains Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace{%- endmacro -%}
+
+{#- The head of the message: an eyebrow line in the tone ("CRITICAL · ALERT OPENED"), the title, then an
+    optional line under it. -#}
+{%- macro heading(title, eyebrow = null, tone = null, subtitle = null) -%}
+{%- set color = sy_email_color(sy_tone(tone)) -%}
+{% if eyebrow %}<p style="margin:0 0 6px;font:600 11px/1.4 {{ _self._mono() }};letter-spacing:.06em;text-transform:uppercase;color:{{ color }}">{{ eyebrow }}</p>{% endif %}
+<h1 style="margin:0 0 {{ subtitle ? 4 : 14 }}px;font:600 20px/1.3 {{ _self._sans() }};color:{{ sy_email_color('text-strong') }}">{{ title }}</h1>
+{% if subtitle %}<p style="margin:0 0 14px;font:12px/1.5 {{ _self._mono() }};color:{{ sy_email_color('muted') }}">{{ subtitle }}</p>{% endif %}
+{%- endmacro -%}
+
+{#- A paragraph. -#}
+{%- macro text(content, muted = false) -%}
+<p style="margin:0 0 18px;font:14px/1.55 {{ _self._sans() }};color:{{ sy_email_color(muted ? 'muted' : 'text') }};word-break:break-word">{{ content }}</p>
+{%- endmacro -%}
+
+{#- A key–value list: a mapping {label: value}, or a list of {label, value, tone}. -#}
+{%- macro facts(facts) -%}
+{% if facts is not empty %}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;border-collapse:collapse">
+{% for key, fact in facts %}
+{%- set label = fact is iterable ? fact.label : key -%}
+{%- set value = fact is iterable ? fact.value : fact -%}
+{%- set tone = sy_tone(fact is iterable ? (fact.tone ?? null) : null) -%}
+<tr><td valign="top" style="padding:3px 20px 3px 0;font:12px/1.6 {{ _self._mono() }};color:{{ sy_email_color('faint') }};white-space:nowrap">{{ label }}</td><td valign="top" style="padding:3px 0;font:12px/1.6 {{ _self._mono() }};color:{{ tone in ['ok', 'warning', 'bad', 'critical'] ? sy_email_color(tone) : sy_email_color('text') }};word-break:break-word">{{ value }}</td></tr>
+{% endfor %}
+</table>
+{% endif %}
+{%- endmacro -%}
+
+{#- Buttons in a row: a list of {label, url, primary}. The first primary one takes the accent. -#}
+{%- macro buttons(buttons) -%}
+{%- set buttons = buttons|filter(b => b.url ?? null) -%}
+{% if buttons is not empty %}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px"><tr>
+{% for button in buttons %}
+{%- set primary = button.primary ?? false -%}
+<td style="padding:0 8px 0 0"><a href="{{ button.url }}" style="display:inline-block;padding:8px 14px;border:1px solid {{ sy_email_color(primary ? 'accent' : 'line-strong') }};background:{{ sy_email_color(primary ? 'accent' : 'raise') }};color:{{ sy_email_color(primary ? 'on-accent' : 'btn-text') }};font:{{ primary ? 600 : 500 }} 13px/1.2 {{ _self._sans() }};text-decoration:none">{{ button.label }}</a></td>
+{% endfor %}
+</tr></table>
+{% endif %}
+{%- endmacro -%}
+
+{#- A thin line between two parts of the body. -#}
+{%- macro divider() -%}
+<div style="height:1px;margin:6px 0 22px;background:{{ sy_email_color('line') }};line-height:1px;font-size:1px">&nbsp;</div>
+{%- endmacro -%}
+
+{#- A section of a digest: switchyard-contracts' section shape (title, tone, count, facts, cards with their
+    facts, table, url, urlLabel), objects or arrays. Series are not drawn: an email has no charts. -#}
+{%- macro section(section) -%}
+{%- set tone = sy_tone(section.tone ?? null) -%}
+{%- set table = section.table ?? null -%}
+{%- set url = section.url ?? null -%}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;border-collapse:collapse">
+<tr><td style="padding:0 0 10px;border-bottom:1px solid {{ sy_email_color('line') }}">
+<span style="display:inline-block;width:7px;height:7px;margin-right:8px;background:{{ sy_email_color(tone) }};vertical-align:1px"></span><span style="font:600 14px/1.3 {{ _self._sans() }};color:{{ sy_email_color('text-strong') }}">{{ section.title }}</span>{% if (section.count ?? null) is not null %}<span style="padding-left:8px;font:12px {{ _self._mono() }};color:{{ sy_email_color('muted') }}">{{ section.count }}</span>{% endif %}
+</td></tr>
+{% if (section.facts ?? []) is not empty %}
+<tr><td style="padding:12px 0 0">{{ _self._figures(section.facts) }}</td></tr>
+{% endif %}
+{% for card in section.cards ?? [] %}
+<tr><td style="padding:12px 0 0">
+<p style="margin:0 0 6px;font:600 13px/1.4 {{ _self._sans() }};color:{{ sy_email_color('text') }}">{{ card.title }}{% if card.subtitle ?? null %}<span style="padding-left:8px;font:400 12px {{ _self._mono() }};color:{{ sy_email_color('faint') }}">{{ card.subtitle }}</span>{% endif %}</p>
+{{ _self._figures(card.facts ?? []) }}
+</td></tr>
+{% endfor %}
+{% if table and table.rows is not empty %}
+<tr><td style="padding:12px 0 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font:12px/1.5 {{ _self._mono() }}">
+<tr>{% for column in table.columns %}<td align="{{ (column.numeric ?? false) ? 'right' : 'left' }}" style="padding:6px 8px;border-bottom:1px solid {{ sy_email_color('line') }};font:600 11px/1.4 {{ _self._mono() }};letter-spacing:.04em;text-transform:uppercase;color:{{ sy_email_color('faint') }}">{{ column.label }}</td>{% endfor %}</tr>
+{% for row in table.rows %}
+{%- set row_tone = sy_tone(row.tone ?? null) -%}
+<tr{% if row_tone in ['bad', 'warning'] %} bgcolor="{{ sy_email_color('tint-' ~ row_tone) }}" style="background:{{ sy_email_color('tint-' ~ row_tone) }}"{% endif %}>
+{%- for cell in row.cells -%}
+{%- set column = table.columns[loop.index0] -%}
+{%- set cell_tone = sy_tone(cell.tone ?? null) -%}
+{%- set color = cell_tone in ['ok', 'warning', 'bad'] ? sy_email_color(cell_tone) : sy_email_color('text') -%}
+<td align="{{ (column.numeric ?? false) ? 'right' : 'left' }}" valign="top" style="padding:6px 8px;border-bottom:1px solid {{ sy_email_color('line') }};color:{{ color }};word-break:break-word">{% if cell.url ?? null %}<a href="{{ cell.url }}" style="color:{{ cell_tone in ['ok', 'warning', 'bad'] ? color : sy_email_color('accent') }};text-decoration:none">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}</td>
+{%- endfor -%}
+</tr>
+{% endfor %}
+</table>
+</td></tr>
+{% endif %}
+{% if url %}
+<tr><td style="padding:12px 0 0;font:13px/1.4 {{ _self._sans() }}"><a href="{{ url }}" style="color:{{ sy_email_color('accent') }};text-decoration:none">{{ section.urlLabel ?? section.title }} →</a></td></tr>
+{% endif %}
+</table>
+{%- endmacro -%}
+
+{#- Figures side by side, up to four a row: the label above, the value under it in its tone. -#}
+{%- macro _figures(facts) -%}
+{% if facts is not empty %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse">
+{% for row in facts|batch(4) %}
+<tr>
+{% for fact in row %}
+{%- set tone = sy_tone(fact.tone ?? null) -%}
+<td valign="top" width="25%" style="padding:0 8px 10px 0">
+<div style="font:600 10px/1.4 {{ _self._mono() }};letter-spacing:.05em;text-transform:uppercase;color:{{ sy_email_color('faint') }}">{{ fact.label }}</div>
+<div style="font:600 18px/1.3 {{ _self._mono() }};color:{{ tone in ['ok', 'warning', 'bad'] ? sy_email_color(tone) : sy_email_color('text-strong') }}">{{ fact.value }}</div>
+</td>
+{% endfor %}
+</tr>
+{% endfor %}
+</table>
+{% endif %}
+{%- endmacro -%}
