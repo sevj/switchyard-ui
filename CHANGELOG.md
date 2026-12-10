@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-10
+
 ### Added
 - Emails in the suite's look: `@SwitchyardUi/email/layout.html.twig` (dark theme, amber accent, the message's
   tone on its left edge, the product's name above it) and the macros of `@SwitchyardUi/email/components.html.twig`
