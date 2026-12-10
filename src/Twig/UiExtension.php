@@ -100,6 +100,7 @@ final class UiExtension extends AbstractExtension
             new TwigFunction('sy_pulse', $this->pulse(...), ['is_safe' => ['html'], 'needs_environment' => true, 'needs_context' => true]),
             new TwigFunction('sy_section', $this->section(...), ['is_safe' => ['html'], 'needs_environment' => true]),
             new TwigFunction('sy_tone', self::tone(...)),
+            new TwigFunction('sy_email_color', EmailPalette::color(...)),
         ];
     }
 

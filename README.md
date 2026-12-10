@@ -21,7 +21,8 @@ Requires PHP 8.4 and Symfony 7.4 or 8.x. MIT licence.
 | Head | `@SwitchyardUi/_head.html.twig`: theme bootstrap, stylesheet and script |
 | Asset route | `switchyard_ui_asset`, at `{prefix}/assets/{package}/{file}`, versioned by content hash: import the route type `switchyard_ui` under the product's prefix, or call `Switchyard\Ui\Asset\AssetRoutes::add($routes, $prefix)` from a route loader |
 | Twig filters | `sy_number`, `sy_percent`, `sy_compact`, `sy_signed`, `sy_change`, `sy_truncate`, `sy_tone` |
-| Twig functions | `sy_asset(package, file)`, `sy_icon(name, size)`, `sy_token(action, subject)`, `sy_sparkline`, `sy_json`, `sy_ago`, `sy_live(mode, options)`, `sy_pulse(pulse, options)`, `sy_section(section)`, `sy_tone(tone)` |
+| Twig functions | `sy_asset(package, file)`, `sy_icon(name, size)`, `sy_token(action, subject)`, `sy_sparkline`, `sy_json`, `sy_ago`, `sy_live(mode, options)`, `sy_pulse(pulse, options)`, `sy_section(section)`, `sy_tone(tone)`, `sy_email_color(name)` |
+| Emails | `@SwitchyardUi/email/layout.html.twig` and its blocks, the macros of `@SwitchyardUi/email/components.html.twig` |
 | PHP formatting | `Switchyard\Ui\Twig\Format`: the filters' number, percent and duration formatting, for text a product builds in PHP (a summary card) |
 | Signed forms | `Switchyard\Ui\Form\FormGuard`: HMAC of action and subject with `kernel.secret`, plus `Sec-Fetch-Site` and `Origin` checks |
 | Language | back office pages get `en` or `fr`: a `Switchyard\Ui\Locale\LocalePreferenceInterface` service (the user's choice) first, then the configured one, then the browser's |
@@ -183,6 +184,47 @@ arrays included, so this package does not depend on the contracts.
 
 `sy_tone(tone)` turns a tone another product handed over (a backed enum such as the contracts' `Tone`, or its
 string value) into its class name: `neutral`, `ok`, `running`, `warning`, `bad`; `neutral` when there is none.
+
+## Emails
+
+A product's emails look like the suite: dark, the amber accent, the tones of the screens. Mail clients ignore
+stylesheets and custom properties, so the templates write the dark theme's values inline (a test keeps them equal
+to the tokens), draw with tables, and fall back to the system fonts when Inter and JetBrains Mono are missing.
+There is no light version: `color-scheme: dark` keeps the clients that support it from inverting the colours.
+
+```twig
+{% extends '@SwitchyardUi/email/layout.html.twig' %}
+{% import '@SwitchyardUi/email/components.html.twig' as mail %}
+{% block title %}{{ message.subject }}{% endblock %}
+{% block preheader %}{{ message.summary }}{% endblock %}
+{% block product %}Flagman{% endblock %}
+{% block tone %}{{ message.tone }}{% endblock %}
+{% block body %}
+{{ mail.heading(message.title, 'critical · alert opened', message.tone) }}
+{{ mail.text(message.summary) }}
+{{ mail.facts(message.facts) }}
+{{ mail.buttons([{label: 'Acknowledge', url: ackUrl, primary: true}, {label: 'Open the alert', url: url}]) }}
+{% for section in sections %}{{ mail.section(section) }}{% endfor %}
+{% endblock %}
+{% block footer %}{{ message.footer }}{% endblock %}
+```
+
+- Layout blocks: `lang` (`en`), `title`, `preheader` (the hidden line clients show after the subject),
+  `product` (its name with the accent mark, above the message), `tone` (the colour of the message's left edge:
+  `ok`, `warning`, `bad`, `info`, `neutral`… or a backed enum, as `sy_tone` takes), `body`, `footer`.
+- `mail.heading(title, eyebrow, tone, subtitle)`: the eyebrow line in the tone, the title, a line under it.
+- `mail.text(content, muted)`: a paragraph.
+- `mail.facts(facts)`: a key–value list, from a mapping `{label: value}` or a list of `{label, value, tone}`.
+- `mail.buttons(buttons)`: a row of `{label, url, primary}`; a button without a URL is left out.
+- `mail.section(section)`: a summary section in switchyard-contracts' shape, objects or arrays: title, tone,
+  count, figures (`facts`), cards with their figures, a table (row tones as tints, cell tones as text colours,
+  cells with a URL as links) and a link. Series are not drawn.
+- `mail.divider()`: a line between two parts of the body.
+- `sy_email_color(name)` gives one of the values to a product that draws something more: `bg`, `panel`,
+  `raise`, `line`, `line-strong`, `text`, `text-strong`, `muted`, `faint`, `accent`, `on-accent`, `btn-text`,
+  the tones, and their tints (`tint-bad`…).
+
+Texts passed to the macros are escaped. A product writes the text version of its emails itself.
 
 ## Palettes
 

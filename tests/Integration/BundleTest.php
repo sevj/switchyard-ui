@@ -214,6 +214,63 @@ final class BundleTest extends TestCase
     }
 
     #[Test]
+    public function anEmailIsDrawnInTheDarkThemeWithInlineStyles(): void
+    {
+        $container = $this->kernel()->getContainer()->get('test.service_container');
+        self::assertInstanceOf(ContainerInterface::class, $container);
+        $twig = $container->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+
+        $html = $twig->createTemplate(<<<'TWIG'
+            {% extends '@SwitchyardUi/email/layout.html.twig' %}
+            {% import '@SwitchyardUi/email/components.html.twig' as mail %}
+            {% block title %}[CRITICAL] fluxx · Runs fail{% endblock %}
+            {% block product %}Flagman{% endblock %}
+            {% block tone %}{{ tone }}{% endblock %}
+            {% block body %}
+            {{ mail.heading('Runs fail', 'critical · alert opened', tone) }}
+            {{ mail.text('3 failures & counting') }}
+            {{ mail.facts({'Product': 'fluxx', 'Occurrences': 3}) }}
+            {{ mail.buttons([{label: 'Acknowledge', url: '/ack', primary: true}, {label: 'Open', url: '/alert'}, {label: 'Skipped', url: null}]) }}
+            {{ mail.section(section) }}
+            {% endblock %}
+            {% block footer %}{{ footer }}{% endblock %}
+            TWIG)->render([
+            'tone' => 'bad',
+            'footer' => 'Sent by Flagman & co',
+            'section' => [
+                'title' => 'Runs',
+                'tone' => Tone::Warning,
+                'count' => 42,
+                'facts' => [['label' => 'Failed', 'value' => '2', 'tone' => 'bad']],
+                'table' => ['columns' => [['label' => 'Run'], ['label' => 'Steps', 'numeric' => true]], 'rows' => [
+                    ['cells' => [['text' => '#1234', 'url' => '/runs/1234'], ['text' => '7']], 'tone' => 'bad'],
+                ]],
+                'url' => '/runs',
+                'urlLabel' => 'All runs',
+            ],
+        ]);
+
+        self::assertStringContainsString('<meta name="color-scheme" content="dark">', $html);
+        self::assertStringContainsString('<title>[CRITICAL] fluxx · Runs fail</title>', $html);
+        self::assertStringContainsString('background:#0D0E10', $html);
+        self::assertStringContainsString('border-left:3px solid #FF8A7A', $html);
+        self::assertMatchesRegularExpression('#background:\#F0B429;vertical-align:1px"></span>Flagman</td>#', $html);
+        self::assertStringContainsString('text-transform:uppercase;color:#FF8A7A">critical · alert opened</p>', $html);
+        self::assertStringContainsString('3 failures &amp; counting</p>', $html);
+        self::assertStringContainsString('white-space:nowrap">Occurrences</td>', $html);
+        self::assertStringContainsString('<a href="/ack" style="display:inline-block;padding:8px 14px;border:1px solid #F0B429;background:#F0B429;color:#0D0E10;', $html);
+        self::assertStringNotContainsString('Skipped', $html);
+        self::assertStringContainsString('<tr bgcolor="#2D1D1B"', $html);
+        self::assertStringContainsString('background:#FFB36B;vertical-align:1px"></span><span', $html);
+        self::assertStringContainsString('<a href="/runs/1234" style="color:#F0B429;text-decoration:none">#1234</a>', $html);
+        self::assertStringContainsString('<a href="/runs" style="color:#F0B429;text-decoration:none">All runs →</a>', $html);
+        self::assertStringContainsString('Sent by Flagman &amp; co</td>', $html);
+        self::assertStringNotContainsString('&amp;amp;', $html);
+        self::assertStringNotContainsString('class="sy-', $html);
+    }
+
+    #[Test]
     public function aToneBecomesItsClass(): void
     {
         self::assertSame('warning', \Switchyard\Ui\Twig\UiExtension::tone(Tone::Warning));
