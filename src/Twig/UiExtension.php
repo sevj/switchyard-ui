@@ -6,11 +6,13 @@ namespace Switchyard\Ui\Twig;
 
 use Switchyard\Ui\Asset\AssetPackages;
 use Switchyard\Ui\Asset\AssetRoutes;
+use Switchyard\Ui\Chart\DayPulse;
 use Switchyard\Ui\Form\FormGuard;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
 use Twig\Extension\AbstractExtension;
+use Twig\Extension\CoreExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 
@@ -60,6 +62,11 @@ final class UiExtension extends AbstractExtension
         ],
     ];
 
+    private const array PULSE_TEXT = [
+        'en' => ['now' => 'now', 'failed' => 'failed', 'planned' => 'planned'],
+        'fr' => ['now' => 'maintenant', 'failed' => 'en échec', 'planned' => 'prévus'],
+    ];
+
     public function __construct(
         private readonly AssetPackages $packages,
         private readonly UrlGeneratorInterface $urls,
@@ -90,6 +97,7 @@ final class UiExtension extends AbstractExtension
             new TwigFunction('sy_json', Format::json(...), ['is_safe' => ['html']]),
             new TwigFunction('sy_ago', static fn (int $milliseconds): array => Format::ago($milliseconds)),
             new TwigFunction('sy_live', $this->live(...), ['is_safe' => ['html'], 'needs_environment' => true, 'needs_context' => true]),
+            new TwigFunction('sy_pulse', $this->pulse(...), ['is_safe' => ['html'], 'needs_environment' => true, 'needs_context' => true]),
             new TwigFunction('sy_section', $this->section(...), ['is_safe' => ['html'], 'needs_environment' => true]),
             new TwigFunction('sy_tone', self::tone(...)),
             new TwigFunction('sy_email_color', EmailPalette::color(...)),
@@ -111,10 +119,7 @@ final class UiExtension extends AbstractExtension
             throw new \InvalidArgumentException(\sprintf('Unknown live mode "%s". Known modes: %s.', $mode, implode(', ', array_keys(self::LIVE_EVERY))));
         }
 
-        $app = $context['app'] ?? null;
-        $request = \is_object($app) && method_exists($app, 'getRequest') ? $app->getRequest() : null;
-        $language = $request instanceof Request && str_starts_with($request->getLocale(), 'fr') ? 'fr' : 'en';
-
+        $language = self::language($context);
         $every = $options['every'] ?? null;
         $text = $options['text'] ?? [];
         $url = $options['url'] ?? null;
@@ -128,8 +133,42 @@ final class UiExtension extends AbstractExtension
             'key' => \is_string($key) ? $key : null,
             'paused' => (bool) ($options['paused'] ?? false),
             'now' => (bool) ($options['now'] ?? false),
-            'zone' => date_default_timezone_get(),
+            // The zone the page's dates are drawn in, which the application may set per user.
+            'zone' => $twig->getExtension(CoreExtension::class)->getTimezone()->getName(),
         ]);
+    }
+
+    /**
+     * A product's day hour by hour (catalogue "Pulse"): one bar per hour from midnight, the failures stacked in the
+     * bad tone, a mark on the current hour and, after it, what is planned in a lighter bar. Options: label (what the
+     * drawing shows, for screen readers), height (pixels, 120 by default) and text (now, failed, planned).
+     *
+     * @param array<string, mixed> $context
+     * @param array<string, mixed> $options
+     */
+    public function pulse(Environment $twig, array $context, DayPulse $pulse, array $options = []): string
+    {
+        $text = $options['text'] ?? [];
+        $height = $options['height'] ?? null;
+        $label = $options['label'] ?? null;
+
+        return $twig->render('@SwitchyardUi/_pulse.html.twig', [
+            'pulse' => $pulse,
+            'text' => array_replace(self::PULSE_TEXT[self::language($context)], \is_array($text) ? $text : []),
+            'height' => is_numeric($height) ? max(40, (int) $height) : 120,
+            'label' => \is_string($label) ? $label : null,
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     */
+    private static function language(array $context): string
+    {
+        $app = $context['app'] ?? null;
+        $request = \is_object($app) && method_exists($app, 'getRequest') ? $app->getRequest() : null;
+
+        return $request instanceof Request && str_starts_with($request->getLocale(), 'fr') ? 'fr' : 'en';
     }
 
     /**

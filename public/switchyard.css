@@ -248,6 +248,25 @@ pre.sy-code.md b{color:var(--sy-text);font-weight:600}
 .sy-count.bad{color:var(--sy-bad)}
 .sy-count.warning{color:var(--sy-warn)}
 .sy-side-label{font:500 10px var(--sy-mono);color:var(--sy-faint);text-transform:uppercase;letter-spacing:.06em;padding:0 12px 6px}
+/* Side menu: sections wrap their line and entries (display: contents keeps the menu's spacing), sections
+   within a section fold under their label, and a long menu gets a filter above it. */
+.sy-side-section{display:contents}.sy-side-section[hidden],.sy-side-group[hidden],.sy-nav[hidden]{display:none}
+.sy-side-group{display:flex;flex-direction:column;gap:4px}
+.sy-side-group>summary{display:flex;align-items:center;gap:6px;min-height:30px;padding:0 12px 0 8px;list-style:none;cursor:pointer;user-select:none}
+.sy-side-group>summary::-webkit-details-marker{display:none}
+.sy-side-group>summary:hover{color:var(--sy-text)}
+.sy-side-group>summary:focus-visible{outline:2px solid var(--sy-accent);outline-offset:-2px}
+.sy-side-group>summary .label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sy-side-group>summary .count{font:11px var(--sy-mono);color:var(--sy-faint);text-transform:none;letter-spacing:0}
+.sy-side-group>summary>.sy-icon{transform:rotate(-90deg);transition:transform .12s}
+.sy-side-group[open]>summary>.sy-icon{transform:none}
+.sy-side-group .sy-side-group>summary{font:500 13px var(--sy-sans);color:var(--sy-nav);text-transform:none;letter-spacing:0}
+.sy-side-group>.sy-nav,.sy-side-group>.sy-side-group{margin-left:12px}
+.sy-nav .label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sy-side-filter{height:34px;margin:0 4px 8px;padding:0 10px;background:var(--sy-field-bg);border:1px solid var(--sy-field-line);color:var(--sy-text);font:13px var(--sy-sans)}
+.sy-side-filter::placeholder{color:var(--sy-faint)}
+.sy-side-filter:focus-visible{outline:2px solid var(--sy-accent);outline-offset:-1px}
+.sy-side-empty{margin:0;padding:4px 12px;color:var(--sy-muted);font-size:13px}
 .sy-env{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;background:var(--sy-raise);border:1px solid var(--sy-line-strong);font:12px var(--sy-mono)}
 .sy-btn.dng.solid{background:var(--sy-bad);border-color:var(--sy-bad);color:var(--sy-on-accent);font-weight:600}
 .sy-btn.ghost{background:transparent;border-color:transparent}
@@ -312,6 +331,10 @@ a.sy-tr:hover>*{background:var(--sy-row-hover);color:var(--sy-text-strong)}
 .sy-tr.bad>*{background:var(--sy-row-bad)}
 .sy-tr.warn>*,.sy-tr.warning>*{background:var(--sy-row-warn)}
 .sy-tr.sel>*{background:var(--sy-row-sel)}
+.sy-tr.group>*{background:var(--sy-sunken);color:var(--sy-text)}
+a.sy-tr.group:hover>*{background:var(--sy-row-hover)}
+.sy-tr>.in1:first-child{padding-left:40px}
+.sy-tr>.in2:first-child{padding-left:60px}
 .sy-tr .r{justify-content:flex-end;text-align:right}
 .sy-tr .strong{color:var(--sy-text);font:600 13px var(--sy-sans)}
 .sy-tr small{font-size:11px;color:var(--sy-faint)}
@@ -399,7 +422,7 @@ a.sy-tr:hover>*{background:var(--sy-row-hover);color:var(--sy-text-strong)}
 .sy-switch .txt small{color:var(--sy-muted);font-size:12px;line-height:1.5}
 .sy-legend i{width:10px;height:10px;display:inline-block;background:var(--tone,var(--sy-dim))}
 .sy-legend i.line{height:0;width:18px;border-top:2px solid var(--tone,var(--sy-dim))}
-.sy-legend i.dash{height:0;width:18px;border-top:1px dashed var(--sy-edge);background:none}
+.sy-legend i.dash{height:0;width:18px;border-top:1px dashed var(--tone,var(--sy-edge));background:none}
 .sy-chart{padding:16px 20px 12px;display:flex;flex-direction:column;gap:8px}
 .sy-chart svg{display:block;width:100%;height:170px;overflow:visible}
 .sy-chart .grid line{stroke:var(--sy-line-soft);stroke-width:1}
@@ -407,6 +430,16 @@ a.sy-tr:hover>*{background:var(--sy-row-hover);color:var(--sy-text-strong)}
 .sy-chart .b-ok{fill:var(--sy-sel)}
 .sy-chart .b-bad{fill:var(--sy-bad)}
 .sy-chart .hover rect{fill:var(--sy-accent)}
+/* Series drawn as lines (.l, in a tone or the accent; .thin for a quieter one) and thresholds (.th, dashed, in a tone
+   or the edge colour) keep their width when the SVG stretches to the panel. */
+.sy-chart .l{fill:none;stroke:var(--tone,var(--sy-accent));stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sy-chart .l.thin{stroke-width:1.25}
+.sy-chart .th{fill:none;stroke:var(--tone,var(--sy-edge));stroke-width:1;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+/* The value axis in HTML beside the drawing, so its text never stretches with it: .plot holds .y (highest value
+   first, spread over the drawing's height), the svg, then the .sy-bars-axis under the drawing. */
+.sy-chart .plot{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 10px}
+.sy-chart .y{display:flex;flex-direction:column;justify-content:space-between;margin:-6px 0;font:10px/12px var(--sy-mono);color:var(--sy-faint);text-align:right;white-space:nowrap}
+.sy-chart .plot>.sy-bars-axis{grid-column:2;margin-top:0}
 .sy-tip{position:absolute;transform:translate(-50%,-100%);margin-top:-8px;background:var(--sy-raise);border:1px solid var(--sy-line-strong);padding:6px 8px;font:11px var(--sy-mono);color:var(--sy-text);white-space:nowrap;pointer-events:none}
 .sy-tip b{font-weight:600}
 .sy-collapse{border:1px solid var(--sy-line);background:var(--sy-panel)}
@@ -495,11 +528,52 @@ summary.sy-launch::-webkit-details-marker,summary.sy-bar-user::-webkit-details-m
 .sy-product-mark>*{width:100%;height:100%;display:block}
 /* Bars: one span per value, --v its value, --max the largest of the set (on the container); a tone class
    (ok, bad, warning…) colours a bar, the accent otherwise. A .stack bar holds <i> parts of --p percent. */
-.sy-bars{display:flex;align-items:flex-end;gap:2px;height:var(--h,64px)}
+.sy-bars{position:relative;display:flex;align-items:flex-end;gap:2px;height:var(--h,64px)}
 .sy-bars>span{flex:1;min-width:2px;height:max(1px,calc(var(--v) / var(--max) * 100%));background:var(--tone,var(--sy-accent))}
 .sy-bars>.stack{display:flex;flex-direction:column-reverse;background:none}
 .sy-bars>.stack>i{display:block;height:calc(var(--p) * 1%);background:var(--tone,var(--sy-accent))}
 .sy-bars-axis{display:flex;justify-content:space-between;margin-top:6px;font:10px var(--sy-mono);color:var(--sy-faint)}
+/* A threshold across the bars: an <i class="th"> with --v on the same scale (--max), dashed in a tone or the edge
+   colour. */
+.sy-bars>i.th{position:absolute;left:0;right:0;bottom:calc(var(--v) / var(--max) * 100%);border-top:1px dashed var(--tone,var(--sy-edge));pointer-events:none}
+/* The current one among bars of time (--at its index among --n bars, 24 by default): a dashed line through the
+   middle of its bar with its label (data-label) at the top; the bar itself, still filling, is lighter, and bars
+   still to come (.later) are what is planned, in the accent's tint. */
+.sy-bars>i.now{position:absolute;top:0;bottom:0;left:calc((var(--at) + .5) / var(--n,24) * 100%);border-left:1px dashed var(--sy-accent);pointer-events:none}
+.sy-bars>i.now::before{content:attr(data-label);position:absolute;top:-2px;left:5px;font:10px var(--sy-mono);color:var(--sy-accent);white-space:nowrap}
+.sy-bars>.now{opacity:.7}
+.sy-bars>.later{background:var(--sy-tint-accent);box-shadow:inset 0 1px 0 var(--sy-accent)}
+.sy-bars>.later.none{visibility:hidden}
+/* A product's home page, "the product's day": the verdict with its context line and the live indicator, the day's
+   pulse in a panel, then what needs someone beside what goes on (.sy-split.even). */
+.sy-day{display:flex;flex-direction:column;gap:28px}
+.sy-day .sy-panel{margin-bottom:0}
+.sy-verdict{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px;padding-top:8px}
+.sy-verdict>div{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sy-verdict h1{margin:0;font-size:44px;font-weight:700;line-height:1.05;letter-spacing:-.03em;color:var(--sy-text-strong)}
+.sy-verdict.bad h1,.sy-verdict h1.bad{color:var(--sy-bad)}.sy-verdict.warning h1,.sy-verdict h1.warning{color:var(--sy-warn)}
+.sy-verdict p{margin:0;font-size:15px;color:var(--sy-muted)}
+.sy-verdict p a{color:var(--sy-text);text-decoration:none;border-bottom:1px solid var(--sy-edge)}
+.sy-verdict p a:hover{color:var(--sy-accent-hover);border-color:currentColor}
+.sy-pulse{padding:26px 20px 14px}
+.sy-day .sy-split{margin:0}
+/* Rows a reader opens: the whole row is the link, its name, what it is about (.what, cut to one line) and when. */
+.sy-feed.big .sy-feed-row{grid-template-columns:10px minmax(0,1fr) max-content;padding:12px 20px;font:14px var(--sy-sans);color:var(--sy-text)}
+.sy-feed.big .sy-feed-row>span:nth-child(2){display:flex;align-items:baseline;gap:10px;min-width:0}
+.sy-feed.big b{font-weight:500;white-space:nowrap}
+.sy-feed.big .what{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--sy-muted)}
+.sy-feed.big time{font:12px var(--sy-mono)}
+a.sy-feed-row{color:inherit;text-decoration:none}
+a.sy-feed-row:hover{background:var(--sy-row-hover)}
+.sy-feed-more{display:block;padding:10px 20px;font:12px var(--sy-mono);border-top:1px solid var(--sy-line-soft)}
+/* A time line: lanes side by side with their label (.sy-gantt), each lane holding <i> spans placed in percent of the
+   whole (--at where it starts, --len how long it lasts), in a tone or the accent. A .sy-lane works alone too, in a
+   table cell for one span. */
+.sy-gantt{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 14px;align-items:center;font:12px var(--sy-mono);color:var(--sy-muted)}
+.sy-gantt>.sy-bars-axis{grid-column:2;margin-top:-4px}
+.sy-lane{position:relative;display:block;height:16px;min-width:60px;background:var(--sy-line-soft)}
+.sy-lane.sm{height:6px}
+.sy-lane>i{position:absolute;top:0;bottom:0;left:calc(var(--at,0) * 1%);width:max(1px,calc(var(--len,0) * 1%));background:var(--tone,var(--sy-accent))}
 /* The last outcomes of something, oldest first: one <i> per run, toned. */
 .sy-strip{display:inline-flex;align-items:flex-end;gap:2px}
 .sy-strip>i{width:5px;height:14px;background:var(--tone,var(--sy-off-line))}
